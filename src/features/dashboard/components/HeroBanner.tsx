@@ -6,35 +6,65 @@ import { NavLink } from 'react-router-dom';
 
 export function HeroBanner() {
   return (
-    <header className="rounded-xl bg-gradient-to-r from-light-primary via-peacock to-lavender text-light-on-primary p-gutter-lg md:p-gutter-xl shadow-md flex flex-col lg:flex-row lg:items-center lg:justify-between gap-gutter-md">
-      <div className="max-w-2xl">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-light-on-primary/15 text-light-on-primary font-label text-label-md mb-2">
-          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">auto_awesome</span>
-          <span>Contemporary Celebration Workspace</span>
+    <section
+      aria-labelledby="hero-heading"
+      className="relative overflow-hidden rounded-xl p-gutter-lg md:p-gutter-xl text-white shadow-sm"
+      style={{
+        background: 'linear-gradient(125deg, #4B164C 0%, #6D1E52 55%, #84264F 100%)',
+      }}
+    >
+      {/* Two thin champagne envelope-flap lines on the right edge */}
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 right-0 h-full w-64 opacity-75"
+        viewBox="0 0 260 220"
+        preserveAspectRatio="none"
+      >
+        <line x1="260" y1="0" x2="75" y2="110" stroke="#F3CF85" strokeWidth="1.25" />
+        <line x1="260" y1="220" x2="75" y2="110" stroke="#F3CF85" strokeWidth="1.25" />
+      </svg>
+
+      <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-lg">
+        <div className="max-w-xl flex flex-col gap-2">
+          <span className="inline-flex items-center gap-1.5 self-start font-label text-label-md uppercase tracking-wider text-[#F3CF85]">
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+              auto_awesome
+            </span>
+            Invite Studio
+          </span>
+
+          <h1 id="hero-heading" className="font-headline text-headline-lg text-white">
+            Your celebrations
+          </h1>
+
+          <p className="font-body text-body-md text-white/85">
+            Craft culturally rooted invitations and personally invite every household with warmth.
+          </p>
         </div>
-        <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-primary text-balance">
-          Your Family Celebrations
-        </h1>
-        <p className="font-body text-body-lg text-light-on-primary/90 text-pretty mt-gutter-xs">
-          Craft culturally rooted invitations and personally invite every household with warmth.
-        </p>
+
+        {/* Primary vs Secondary Action Hierarchy */}
+        <div className="flex flex-wrap items-center gap-gutter-sm shrink-0">
+          <NavLink
+            to="/guests"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-white/35 bg-transparent text-white font-label text-label-lg hover:bg-white/10 transition-colors"
+          >
+            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+              group_add
+            </span>
+            Manage Guests
+          </NavLink>
+
+          <NavLink
+            to="/create-event"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#B51654] text-white font-label text-label-lg hover:bg-[#9C1248] shadow-sm transition-colors"
+          >
+            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+              add_circle
+            </span>
+            Create Event
+          </NavLink>
+        </div>
       </div>
-      <div className="flex flex-wrap items-center gap-gutter-sm shrink-0">
-        <NavLink
-          to="/guests"
-          className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-md bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-lg transition-all duration-state-change hover:bg-light-surface-container shadow-sm"
-        >
-          <span className="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">group_add</span>
-          <span>Manage Guests</span>
-        </NavLink>
-        <NavLink
-          to="/create-event"
-          className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-md bg-coral text-on-coral font-label text-label-lg transition-all duration-state-change hover:bg-berry shadow-sm"
-        >
-          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">add_circle</span>
-          <span>Create Event</span>
-        </NavLink>
-      </div>
-    </header>
+    </section>
   );
 }

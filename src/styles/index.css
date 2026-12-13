@@ -2,7 +2,7 @@
 @import './globals.css';
 
 @theme {
-  /* ---- Colors (exact Stitch names: bg-light-primary, text-light-on-surface, etc.) ---- */
+  /* ---- Colors (exact Stitch names: bg-light-primary, text-light-on-surface, etc.) ---- 
   --color-light-primary: #00535B;
   --color-light-on-primary: #FFFFFF;
   --color-light-primary-container: #006D77;
@@ -38,7 +38,7 @@
   --color-light-inverse-on-surface: #EEF8FA;
   --color-light-inverse-primary: #72D5E0;
 
-  /* Celebration accents (exact Stitch names: bg-emerald-container, text-on-coral, etc.) */
+  /* Celebration accents (exact Stitch names: bg-emerald-container, text-on-coral, etc.) 
   --color-peacock: #0E5A6F;
   --color-on-peacock: #FFFFFF;
   --color-peacock-container: #D6F3FA;
@@ -70,6 +70,70 @@
   --color-gold-accent: #D49B2A;
   --color-gold-subtle: #F5D076;
   --color-warm-ivory: #FFF9EF;
+
+  /* ---- Colors (Mulberry, Raspberry & Champagne on Warm Ivory) ---- */
+  --color-light-primary: #4B164C;            /* Mulberry */
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #84264F;  /* Wine */
+  --color-light-on-primary-container: #FFF9F2;
+
+  --color-light-secondary: #B51654;          /* Raspberry */
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #FCE7F0;
+  --color-light-on-secondary-container: #6E0930;
+
+  --color-light-tertiary: #4B164C;           /* Mulberry for neutral accents */
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #F5EBF5;
+  --color-light-on-tertiary-container: #2D202B;
+
+  --color-light-error: #BA1A1A;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FFDAD6;
+  --color-light-on-error-container: #93000A;
+
+  --color-light-background: #FFF9F2;         /* Warm ivory */
+  --color-light-on-background: #2D202B;      /* Ink plum */
+  --color-light-surface: #FFF9F2;            /* Warm ivory */
+  --color-light-surface-dim: #F2E6DD;
+  --color-light-surface-bright: #FFFFFF;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #FFFDF9;
+  --color-light-surface-container: #FFFFFF;
+  --color-light-surface-container-high: #FAF2EB;
+  --color-light-surface-container-highest: #F3E8DF;
+  --color-light-on-surface: #2D202B;         /* Ink plum */
+  --color-light-surface-variant: #F6ECE4;
+  --color-light-on-surface-variant: #5A4756;
+  --color-light-outline: #8D7787;
+  --color-light-outline-variant: #E8DCD6;    /* Soft card/panel border */
+  --color-light-inverse-surface: #2D202B;
+  --color-light-inverse-on-surface: #FFF9F2;
+  --color-light-inverse-primary: #F3CF85;
+
+  /* Brand & semantic tokens */
+  --color-mulberry: #4B164C;
+  --color-wine: #84264F;
+  --color-raspberry: #B51654;
+  --color-champagne: #F3CF85;
+  --color-warm-ivory: #FFF9F2;
+  --color-ink-plum: #2D202B;
+
+  /* Status tokens: emerald = delivered, amber = pending, plum = neutral */
+  --color-emerald: #0F6B54;
+  --color-on-emerald: #FFFFFF;
+  --color-emerald-container: #D5F5EA;
+  --color-on-emerald-container: #084031;
+
+  --color-amber: #9A5B00;
+  --color-on-amber: #FFFFFF;
+  --color-amber-container: #FFF0D1;
+  --color-on-amber-container: #5C3500;
+
+  --color-plum: #4B164C;
+  --color-on-plum: #FFFFFF;
+  --color-plum-container: #F5EBF5;
+  --color-on-plum-container: #2D202B;
 
   /* ---- Spacing (exact Stitch: p-gutter-md, gap-gutter-lg, etc.) ---- */
   --spacing-gutter-xs: 4px;

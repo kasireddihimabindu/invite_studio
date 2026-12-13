@@ -109,3 +109,79 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+@theme {
+  /* Invite Studio: plum ink, violet, raspberry and warm paper */
+  --color-light-primary: #57248A;
+  --color-light-primary-container: #7434B5;
+  --color-light-on-primary-container: #FFFFFF;
+
+  --color-light-secondary: #B31558;
+  --color-light-secondary-container: #FFE2EE;
+  --color-light-on-secondary-container: #720B38;
+
+  --color-light-background: #FFFAF5;
+  --color-light-surface: #FFFAF5;
+  --color-light-on-background: #281B30;
+  --color-light-on-surface: #281B30;
+  --color-light-on-surface-variant: #605268;
+
+  --color-light-surface-container-low: #FCF7FA;
+  --color-light-surface-container: #F6EFF7;
+  --color-light-surface-container-high: #EFE5F2;
+  --color-light-surface-container-highest: #E8DBED;
+  --color-light-surface-variant: #F3E9F7;
+  --color-light-surface-dim: #E8DEE7;
+  --color-light-outline: #827187;
+  --color-light-outline-variant: #DCCFDF;
+  --color-light-inverse-surface: #322039;
+  --color-light-inverse-on-surface: #FFF5FB;
+  --color-light-inverse-primary: #DEB7FF;
+
+  /* Tailwind text utilities need separate size, line-height and weight. */
+  --text-display-lg: 44px;
+  --text-display-lg--line-height: 50px;
+  --text-display-lg--font-weight: 600;
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 38px;
+  --text-display-lg-mobile--font-weight: 600;
+
+  --text-headline-lg: 34px;
+  --text-headline-lg--line-height: 40px;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-lg-mobile: 26px;
+  --text-headline-lg-mobile--line-height: 32px;
+  --text-headline-lg-mobile--font-weight: 600;
+  --text-headline-md: 26px;
+  --text-headline-md--line-height: 32px;
+  --text-headline-md--font-weight: 600;
+  --text-headline-sm: 22px;
+  --text-headline-sm--line-height: 28px;
+  --text-headline-sm--font-weight: 600;
+
+  --text-title-lg: 18px;
+  --text-title-lg--line-height: 26px;
+  --text-title-lg--font-weight: 700;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 24px;
+  --text-title-md--font-weight: 700;
+
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 21px;
+
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--font-weight: 700;
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--font-weight: 700;
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 14px;
+  --text-label-sm--font-weight: 700;
+
+  --text-mono-md: 13px;
+  --text-mono-md--line-height: 18px;
+  --text-mono-md--font-weight: 500;
+}

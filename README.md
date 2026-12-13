@@ -1,75 +1,87 @@
-# React + TypeScript + Vite
+# Invite Studio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Bringing back the warmth of personal invitations.**
 
-Currently, two official plugins are available:
+Invite Studio is an inclusive Indian invitation creation and guest invitation management platform designed to make inviting people more personal, thoughtful and meaningful.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+In a world where digital invitations often feel impersonal, Invite Studio aims to bring back the warmth of traditional invitations while using technology to make the process easier.
 
-## React Compiler
+## Our Vision
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Traditionally, inviting someone to a family celebration meant visiting them, exchanging greetings, asking about their well-being and personally inviting them.
 
-## Expanding the ESLint configuration
+Invite Studio aims to preserve that human connection through a combination of traditional and modern invitation experiences.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Technology should make traditions easier to continue, not replace the human connections that make them meaningful.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Key Features
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+The following are planned product capabilities:
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- **Celebration Management:** Create celebrations and manage multiple functions or ceremonies under one event.
+- **Invitation Design Studio:** Create and customise digital invitation cards.
+- **Guest Management:** Organise guests, households, relationships and individual invitation preferences.
+- **Personalised Invitations:** Customise invitation messages for individual guests.
+- **Multiple Invitation Methods:** Support personal visits, digital cards, printed invitations, host-recorded videos and voice messages.
+- **AI-Assisted Invitation Calls:** Explore AI-assisted calls that help recreate the warmth of personally inviting someone.
+- **RSVP Management:** Track guest responses and attendance for individual functions.
+- **Approval & Sending:** Review and approve invitations before sending them.
+- **Reminders & Delivery Tracking:** Keep track of invitation history, delivery status and follow-ups.
 
-```
+## Inclusive by Design
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+India is diverse, and celebrations are not limited to one religion, culture or community.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Invite Studio aims to support:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- Hindu, Muslim, Christian, Sikh, Buddhist, Jain and other religious celebrations.
+- Secular celebrations such as birthdays, anniversaries, housewarmings, graduations and reunions.
+- Regional Indian languages and scripts.
+- Different cultural traditions, invitation styles and personal preferences.
 
-```
+Users choose their event type, language, traditions, wording and visual style. The platform does not assume anyone's religion, customs or preferences.
+
+## Technology Stack
+
+**Initial frontend prototype**
+
+- React
+- TypeScript
+- Vite
+- CSS
+- Local mock data and localStorage
+
+**Future possibilities**
+
+- Python / Django REST Framework
+- PostgreSQL
+- AI-assisted features and integrations
+- Official messaging integrations where permitted
+
+The initial development will focus on the frontend experience before introducing backend services.
+
+## Development Approach
+
+Invite Studio is being developed incrementally.
+
+- Build one feature at a time.
+- Follow the approved Google Stitch designs.
+- Keep components modular and reusable.
+- Use mock data during early development.
+- Test each feature before proceeding.
+- Avoid unnecessary dependencies and paid services.
+- Keep the architecture ready for future expansion.
+
+## Project Status
+
+**Currently in development.**
+
+The UI design and product workflows are being defined. Features will be implemented and tested progressively.
+
+## Guiding Principle
+
+*Technology should make traditions easier to continue, not replace the human connections that make them meaningful.*
+
+---
+
+**Invite Studio — Every invitation deserves a personal touch.**

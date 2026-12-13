@@ -4,6 +4,7 @@
 
 import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
+import { resolvePublicPath } from '@/lib/assetPath';
 
 export type EventKind = 'all' | 'heritage' | 'secular';
 
@@ -76,7 +77,7 @@ export const initialEvents: EventData[] = [
 
 function EventCard({ event }: { event: EventData }) {
   const [imgFailed, setImgFailed] = useState(false);
-
+  const imageSrc = resolvePublicPath(event.image);
   const statusVariants = {
     delivered: 'bg-[#D5F5EA] text-[#084031]',
     pending: 'bg-[#FFF0D1] text-[#5C3500]',
@@ -84,10 +85,10 @@ function EventCard({ event }: { event: EventData }) {
   };
 
   const resolvedBadgeStyle =
-  event.badgeStyle ??
-  (event.kind === 'heritage'
-    ? 'bg-[#4B164C] text-[#FFF9F2] border border-[#F3CF85]/50 ring-1 ring-[#4B164C]/40'
-    : 'bg-[#9E1B4F] text-[#FFF9F2] border border-[#F3CF85]/50 ring-1 ring-[#9E1B4F]/40');
+    event.badgeStyle ??
+    (event.kind === 'heritage'
+      ? 'bg-[#4B164C] text-[#FFF9F2] border border-[#F3CF85]/50 ring-1 ring-[#4B164C]/40'
+      : 'bg-[#9E1B4F] text-[#FFF9F2] border border-[#F3CF85]/50 ring-1 ring-[#9E1B4F]/40');
 
   return (
     <article
@@ -97,9 +98,9 @@ function EventCard({ event }: { event: EventData }) {
       <div>
         {/* Full-width top stationery artwork banner */}
         <div className="relative h-52 w-full bg-[#F6EFE6] border-b border-[#E8DCD6] overflow-hidden">
-          {!imgFailed && event.image ? (
+          {!imgFailed && imageSrc ? (
             <img
-              src={event.image}
+              src={imageSrc}
               alt={event.title}
               className="w-full h-full object-cover"
               loading="lazy"

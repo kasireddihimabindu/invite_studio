@@ -7,13 +7,13 @@ import { useNavigate, NavLink } from 'react-router-dom';
 import { Sidebar } from './components/Sidebar';
 import { MobileHeader } from './components/MobileHeader';
 import type { EventData } from './components/EventsSection';
+import { resolvePublicPath } from '@/lib/assetPath';
 
 interface CreateEventPageProps {
   onCreateEvent: (newEvent: EventData) => void;
 }
 
-const DEFAULT_COVER =
-  'https://lh3.googleusercontent.com/aida/ALJJyrAxUHVLkHX8jn3A2IQRSBcppAauoPHJaPj64ysq2sXIxoRrYNFo1kqEcLN3d0x9uLRIdey-GGm6UNEHNKsbuyg8bS48MUc0cp6KGgW-7xPCr7BQ5RreUO8r-BlsGTuXGy3I5jw2Y3De5oeiDUBzYP9vKAsd7bCZDwPK7DkLren4O1n4jp_RkyJBwsLfsKBAoES_SBAnkIynlw78-Yk0RzjfEPSrH6ztihIe28vaFX2dmj2twvDhPajUxX_95b92Fg';
+const DEFAULT_COVER = resolvePublicPath('/images/walima-garden.webp');
 
 export default function CreateEventPage({ onCreateEvent }: CreateEventPageProps) {
   const navigate = useNavigate();

@@ -1,6 +1,122 @@
-/* ========================================
-   INVITE STUDIO — Styles Barrel Export
-   ======================================== */
-
-@import './tokens.css';
+@import "tailwindcss";
 @import './globals.css';
+
+@theme {
+  /* ---- Colors (exact Stitch names: bg-light-primary, text-light-on-surface, etc.) ---- */
+  --color-light-primary: #00535B;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #006D77;
+  --color-light-on-primary-container: #E2FBFF;
+  --color-light-secondary: #B1293B;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #FFE1E4;
+  --color-light-on-secondary-container: #6F1120;
+  --color-light-tertiary: #56339F;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #EDE7FF;
+  --color-light-on-tertiary-container: #361975;
+  --color-light-error: #BA1A1A;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FFDAD6;
+  --color-light-on-error-container: #93000A;
+  --color-light-background: #FFFDF9;
+  --color-light-on-background: #111D20;
+  --color-light-surface: #FFFDF9;
+  --color-light-surface-dim: #DCE8EA;
+  --color-light-surface-bright: #FFFFFF;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F5FAFA;
+  --color-light-surface-container: #EDF6F7;
+  --color-light-surface-container-high: #E5F0F2;
+  --color-light-surface-container-highest: #DCEAEB;
+  --color-light-on-surface: #111D20;
+  --color-light-surface-variant: #DDF0F2;
+  --color-light-on-surface-variant: #3D4F53;
+  --color-light-outline: #6E8084;
+  --color-light-outline-variant: #C2D7DA;
+  --color-light-inverse-surface: #18292D;
+  --color-light-inverse-on-surface: #EEF8FA;
+  --color-light-inverse-primary: #72D5E0;
+
+  /* Celebration accents (exact Stitch names: bg-emerald-container, text-on-coral, etc.) */
+  --color-peacock: #0E5A6F;
+  --color-on-peacock: #FFFFFF;
+  --color-peacock-container: #D6F3FA;
+  --color-on-peacock-container: #083A49;
+  --color-emerald: #0F6B54;
+  --color-on-emerald: #FFFFFF;
+  --color-emerald-container: #D5F5EA;
+  --color-on-emerald-container: #084031;
+  --color-coral: #C93B4B;
+  --color-on-coral: #FFFFFF;
+  --color-coral-container: #FFE3E6;
+  --color-on-coral-container: #7A1624;
+  --color-berry: #9B225B;
+  --color-on-berry: #FFFFFF;
+  --color-berry-container: #FFE0EE;
+  --color-on-berry-container: #620D36;
+  --color-lavender: #6C4AB6;
+  --color-on-lavender: #FFFFFF;
+  --color-lavender-container: #EDE7FF;
+  --color-on-lavender-container: #3B2178;
+  --color-success: #146C43;
+  --color-on-success: #FFFFFF;
+  --color-success-container: #D1F2E1;
+  --color-on-success-container: #0B462B;
+  --color-warning: #995800;
+  --color-on-warning: #FFFFFF;
+  --color-warning-container: #FFEAD1;
+  --color-on-warning-container: #5C3400;
+  --color-gold-accent: #D49B2A;
+  --color-gold-subtle: #F5D076;
+  --color-warm-ivory: #FFF9EF;
+
+  /* ---- Spacing (exact Stitch: p-gutter-md, gap-gutter-lg, etc.) ---- */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 48px;
+  --spacing-page-margin: 24px;
+
+  /* ---- Border Radius (exact Stitch: rounded-xl, rounded-full, etc.) ---- */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+  --radius-full: 9999px;
+
+  /* ---- Font Families (exact Stitch: font-headline, font-body, font-label, font-title) ---- */
+  --font-display: "Yrsa", serif;
+  --font-headline: "Yrsa", serif;
+  --font-title: "Lato", sans-serif;
+  --font-body: "Lato", sans-serif;
+  --font-label: "Lato", sans-serif;
+  --font-mono: "Red Hat Mono", monospace;
+
+  /* ---- Font Sizes (exact Stitch: text-headline-lg, text-body-md, text-label-md, etc.) ---- */
+  --text-display-lg: 600 44px/50px var(--font-display);
+  --text-display-lg-mobile: 600 32px/38px var(--font-display);
+  --text-headline-lg: 600 34px/40px var(--font-headline);
+  --text-headline-lg-mobile: 600 26px/32px var(--font-headline);
+  --text-headline-md: 600 26px/32px var(--font-headline);
+  --text-headline-sm: 600 22px/28px var(--font-headline);
+  --text-title-lg: 700 18px/26px var(--font-title);
+  --text-title-md: 700 16px/24px var(--font-title);
+  --text-body-lg: 400 16px/24px var(--font-body);
+  --text-body-md: 400 14px/21px var(--font-body);
+  --text-label-lg: 700 14px/20px var(--font-label);
+  --text-label-md: 700 12px/16px var(--font-label);
+  --text-label-sm: 700 11px/14px var(--font-label);
+  --text-mono-md: 500 13px/18px var(--font-mono);
+
+  /* ---- Transitions (exact Stitch: duration-state-change, easing-state-change) ---- */
+  --duration-state-change: 120ms;
+  --duration-surface-enter: 240ms;
+  --duration-surface-exit: 160ms;
+  --easing-state-change: ease-out;
+  --easing-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+  --easing-surface-exit: cubic-bezier(0.3, 0, 1, 1);
+}

@@ -1,0 +1,225 @@
+/* ========================================
+   INVITE STUDIO — Design Tokens (from Stitch)
+   Material Design 3 color system + custom celebration accents
+   ======================================== */
+
+:root {
+  /* ---- Color: Primary (Teal/Peacock) ---- */
+  --color-primary: #00535B;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #006D77;
+  --color-on-primary-container: #E2FBFF;
+
+  /* ---- Color: Secondary (Coral) ---- */
+  --color-secondary: #B1293B;
+  --color-on-secondary: #FFFFFF;
+  --color-secondary-container: #FFE1E4;
+  --color-on-secondary-container: #6F1120;
+
+  /* ---- Color: Tertiary (Lavender/Purple) ---- */
+  --color-tertiary: #56339F;
+  --color-on-tertiary: #FFFFFF;
+  --color-tertiary-container: #EDE7FF;
+  --color-on-tertiary-container: #361975;
+
+  /* ---- Color: Error ---- */
+  --color-error: #BA1A1A;
+  --color-on-error: #FFFFFF;
+  --color-error-container: #FFDAD6;
+  --color-on-error-container: #93000A;
+
+  /* ---- Color: Success (Emerald) ---- */
+  --color-success: #146C43;
+  --color-on-success: #FFFFFF;
+  --color-success-container: #D1F2E1;
+  --color-on-success-container: #0B462B;
+
+  /* ---- Color: Warning (Gold/Amber) ---- */
+  --color-warning: #995800;
+  --color-on-warning: #FFFFFF;
+  --color-warning-container: #FFEAD1;
+  --color-on-warning-container: #5C3400;
+
+  /* ---- Celebration Accents ---- */
+  --color-peacock: #0E5A6F;
+  --color-on-peacock: #FFFFFF;
+  --color-peacock-container: #D6F3FA;
+  --color-on-peacock-container: #083A49;
+
+  --color-emerald: #0F6B54;
+  --color-on-emerald: #FFFFFF;
+  --color-emerald-container: #D5F5EA;
+  --color-on-emerald-container: #084031;
+
+  --color-coral: #C93B4B;
+  --color-on-coral: #FFFFFF;
+  --color-coral-container: #FFE3E6;
+  --color-on-coral-container: #7A1624;
+
+  --color-berry: #9B225B;
+  --color-on-berry: #FFFFFF;
+  --color-berry-container: #FFE0EE;
+  --color-on-berry-container: #620D36;
+
+  --color-lavender: #6C4AB6;
+  --color-on-lavender: #FFFFFF;
+  --color-lavender-container: #EDE7FF;
+  --color-on-lavender-container: #3B2178;
+
+  --color-gold-accent: #D49B2A;
+  --color-gold-subtle: #F5D076;
+  --color-warm-ivory: #FFF9EF;
+
+  /* ---- Neutral / Surface ---- */
+  --color-background: #FFFDF9;
+  --color-on-background: #111D20;
+  --color-surface: #FFFDF9;
+  --color-surface-dim: #DCE8EA;
+  --color-surface-bright: #FFFFFF;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-container-low: #F5FAFA;
+  --color-surface-container: #EDF6F7;
+  --color-surface-container-high: #E5F0F2;
+  --color-surface-container-highest: #DCEAEB;
+  --color-on-surface: #111D20;
+
+  --color-surface-variant: #DDF0F2;
+  --color-on-surface-variant: #3D4F53;
+
+  --color-outline: #6E8084;
+  --color-outline-variant: #C2D7DA;
+
+  --color-inverse-surface: #18292D;
+  --color-inverse-on-surface: #EEF8FA;
+  --color-inverse-primary: #72D5E0;
+
+  /* ---- Shadows / Elevation ---- */
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+  /* ---- Border Radius ---- */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+  --radius-full: 9999px;
+
+  /* ---- Spacing (4px base unit) ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  /* ---- Semantic Spacing ---- */
+  --gutter-xs: 4px;
+  --gutter-sm: 8px;
+  --gutter-md: 16px;
+  --gutter-lg: 24px;
+  --gutter-xl: 32px;
+  --section-space: 48px;
+  --page-margin: 24px;
+
+  /* ---- Typography: Font Families ---- */
+  --font-display: "Yrsa", serif;
+  --font-headline: "Yrsa", serif;
+  --font-title: "Lato", sans-serif;
+  --font-body: "Lato", sans-serif;
+  --font-label: "Lato", sans-serif;
+  --font-mono: "Red Hat Mono", monospace;
+
+  /* ---- Typography: Scale ---- */
+  /* Display */
+  --text-display-lg: 600 44px/50px var(--font-display);
+  --text-display-lg-mobile: 600 32px/38px var(--font-display);
+
+  /* Headline */
+  --text-headline-lg: 600 34px/40px var(--font-headline);
+  --text-headline-lg-mobile: 600 26px/32px var(--font-headline);
+  --text-headline-md: 600 26px/32px var(--font-headline);
+  --text-headline-sm: 600 22px/28px var(--font-headline);
+
+  /* Title */
+  --text-title-lg: 700 18px/26px var(--font-title);
+  --text-title-md: 700 16px/24px var(--font-title);
+
+  /* Body */
+  --text-body-lg: 400 16px/24px var(--font-body);
+  --text-body-md: 400 14px/21px var(--font-body);
+
+  /* Label */
+  --text-label-lg: 700 14px/20px var(--font-label);
+  --text-label-md: 700 12px/16px var(--font-label);
+  --text-label-sm: 700 11px/14px var(--font-label);
+
+  /* Mono */
+  --text-mono-md: 500 13px/18px var(--font-mono);
+
+  /* ---- Transitions ---- */
+  --duration-state-change: 120ms;
+  --duration-surface-enter: 240ms;
+  --duration-surface-exit: 160ms;
+  --easing-state-change: ease-out;
+  --easing-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+  --easing-surface-exit: cubic-bezier(0.3, 0, 1, 1);
+
+  /* ---- Z-Index Scale ---- */
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-fixed: 300;
+  --z-modal-backdrop: 400;
+  --z-modal: 500;
+  --z-popover: 600;
+  --z-tooltip: 700;
+  --z-toast: 800;
+}
+
+/* Dark mode (future-ready) */
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Keep light mode for now — celebrations are light by default */
+  }
+}
+
+/* Utility classes for quick access */
+.bg-primary { background-color: var(--color-primary); }
+.bg-secondary { background-color: var(--color-secondary); }
+.bg-tertiary { background-color: var(--color-tertiary); }
+.bg-surface { background-color: var(--color-surface); }
+.bg-surface-container { background-color: var(--color-surface-container); }
+.bg-surface-variant { background-color: var(--color-surface-variant); }
+.bg-warm-ivory { background-color: var(--color-warm-ivory); }
+
+.text-primary { color: var(--color-primary); }
+.text-on-primary { color: var(--color-on-primary); }
+.text-on-surface { color: var(--color-on-surface); }
+.text-on-surface-variant { color: var(--color-on-surface-variant); }
+.text-outline { color: var(--color-outline); }
+
+.border-outline { border-color: var(--color-outline); }
+.border-outline-variant { border-color: var(--color-outline-variant); }
+
+.rounded-sm { border-radius: var(--radius-sm); }
+.rounded-md { border-radius: var(--radius-md); }
+.rounded-lg { border-radius: var(--radius-lg); }
+.rounded-xl { border-radius: var(--radius-xl); }
+.rounded-2xl { border-radius: var(--radius-2xl); }
+.rounded-full { border-radius: var(--radius-full); }
+
+.shadow-sm { box-shadow: var(--shadow-sm); }
+.shadow-md { box-shadow: var(--shadow-md); }
+.shadow-lg { box-shadow: var(--shadow-lg); }
+
+.transition-standard {
+  transition: all var(--duration-state-change) var(--easing-state-change);
+}

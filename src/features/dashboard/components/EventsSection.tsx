@@ -6,22 +6,26 @@ import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { resolvePublicPath } from '@/lib/assetPath';
 
-export type EventKind = 'all' | 'heritage' | 'secular';
+export type EventKind = 'heritage' | 'secular';
+export type EventStatusVariant = 'delivered' | 'pending' | 'neutral';
 
 export interface EventData {
   id: string;
-  kind: Exclude<EventKind, 'all'>;
+  title: string;
+  kind: EventKind;
   badge: string;
   badgeStyle?: string;
   image: string;
-  title: string;
   dateLocation: string;
   status: string;
-  statusVariant: 'delivered' | 'pending' | 'neutral';
-  functions: string[];
+  statusVariant: EventStatusVariant;
   households: string;
   rsvp: string;
   progress: string;
+  functions: string[];
+  languages?: string;
+  hostFamily?: string;
+  tradition?: string;
 }
 
 export const initialEvents: EventData[] = [
@@ -202,7 +206,7 @@ function EventCard({ event }: { event: EventData }) {
 }
 
 export function EventsSection({ events }: { events: EventData[] }) {
-  const [filter, setFilter] = useState<EventKind>('all');
+  const [filter, setFilter] = useState<'all' | EventKind>('all');
 
   const filteredEvents = filter === 'all' ? events : events.filter((e) => e.kind === filter);
 
@@ -218,7 +222,7 @@ export function EventsSection({ events }: { events: EventData[] }) {
           </p>
         </div>
         <div role="group" aria-label="Filter events by style" className="flex flex-wrap items-center gap-1.5">
-          {(['all', 'heritage', 'secular'] as EventKind[]).map((f) => (
+          {(['all', 'heritage', 'secular'] as ('all' | EventKind)[]).map((f) => (
             <button
               key={f}
               type="button"

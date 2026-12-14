@@ -339,17 +339,25 @@ async function handleGenerateWording() {
       const saved = await addCelebration(formData);
       const firstFn = saved.functions[0];
       const cities = Array.from(new Set(saved.functions.map((f) => f.city).filter(Boolean)));
-      const newEvent = {
+      const newEvent: EventData = {
         id: saved.id,
         title: saved.eventTitle,
-        hostFamily: saved.hostFamilyName,
-        tradition: saved.traditionStyle,
-        dateAndCity: firstFn
+        kind: saved.traditionStyle.toLowerCase().includes('secular') ? 'secular' : 'heritage',
+        badge: '✦',
+        image: '',
+        dateLocation: firstFn
           ? `${formatDisplayDate(firstFn.date)} · ${cities.join(', ') || firstFn.city}`
           : cities.join(', ') || 'Upcoming',
+        status: 'Draft',
+        statusVariant: 'neutral',
+        households: '0 households',
+        rsvp: '0 / 0 confirmed',
+        progress: '0%',
         functions: saved.functions.map((f) => f.name),
         languages: saved.languages.join(' & '),
-      } as unknown as EventData;
+        hostFamily: saved.hostFamilyName,
+        tradition: saved.traditionStyle,
+      };
 
       onCreateEvent(newEvent);
       navigate('/');

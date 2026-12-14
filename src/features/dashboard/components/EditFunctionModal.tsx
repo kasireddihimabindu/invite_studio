@@ -2,12 +2,6 @@ import { useEffect, useState } from 'react';
 import { type CelebrationFunction } from '../../celebration/types';
 import { VenueLocationSection } from './VenueLocationSection';
 
-const DIRECTION_PRESETS = [
-  'Enter through Gate 2.',
-  'Third floor, Flat 302.',
-  'Use the entrance beside the temple.',
-  'Call the host upon arrival.',
-];
 
 interface EditFunctionModalProps {
   functionItem: CelebrationFunction | null;

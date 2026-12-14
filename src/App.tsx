@@ -17,7 +17,7 @@ function App() {
 
   return (
     <Routes>
-      <Route path="/" element={<Dashboard events={events} />} />
+      <Route path="*" element={<Dashboard events={events} />} />
       <Route
         path="/create-event"
         element={<CreateEventPage onCreateEvent={handleCreateEvent} />}

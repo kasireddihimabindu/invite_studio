@@ -248,6 +248,81 @@ def create_household(payload: HouseholdCreate):
         raise HTTPException(status_code=500, detail="Failed to save household")
     return _row_to_household(row)
 
+@app.put("/api/households/{household_id}")
+def update_household(household_id: str, payload: HouseholdCreate):
+    init_db()
+    with get_db() as conn:
+        existing = conn.execute(
+            "SELECT id FROM households WHERE id = ?", (household_id,)
+        ).fetchone()
+        if not existing:
+            raise HTTPException(status_code=404, detail="Household not found")
+
+        conn.execute(
+            """
+            UPDATE households
+            SET
+                celebration_id = ?,
+                household_title = ?,
+                form_of_address = ?,
+                member_count = ?,
+                relationship = ?,
+                household_group = ?,
+                phone = ?,
+                city = ?,
+                language_label = ?,
+                language_script = ?,
+                language_variant = ?,
+                assigned_functions_json = ?,
+                delivery_method = ?,
+                source_label = ?
+            WHERE id = ?
+            """,
+            (
+                payload.celebration_id,
+                payload.household_title.strip(),
+                payload.form_of_address.strip() or payload.household_title.strip(),
+                max(1, payload.member_count),
+                payload.relationship.strip(),
+                (payload.household_group or payload.relationship).strip(),
+                payload.phone.strip(),
+                payload.city.strip(),
+                payload.language_label,
+                payload.language_script,
+                payload.language_variant,
+                json.dumps(payload.assigned_functions),
+                payload.delivery_method,
+                payload.source_label,
+                household_id,
+            ),
+        )
+        conn.commit()
+        row = conn.execute(
+            "SELECT * FROM households WHERE id = ?", (household_id,)
+        ).fetchone()
+
+    if not row:
+        raise HTTPException(status_code=404, detail="Household not found")
+    return _row_to_household(row)
+
+
+@app.delete("/api/households/{household_id}")
+def delete_household(household_id: str):
+    init_db()
+    with get_db() as conn:
+        # Clear duplicate_of_id references if another row pointed to this record
+        conn.execute(
+            "UPDATE households SET duplicate_of_id = NULL WHERE duplicate_of_id = ?",
+            (household_id,),
+        )
+        cur = conn.execute(
+            "DELETE FROM households WHERE id = ?", (household_id,)
+        )
+        conn.commit()
+
+    if cur.rowcount == 0:
+        raise HTTPException(status_code=404, detail="Household not found")
+    return {"deleted": True, "id": household_id}
 
 @app.post("/api/households/bulk-import", status_code=201)
 def bulk_import_households(payload: BulkHouseholdImportRequest):

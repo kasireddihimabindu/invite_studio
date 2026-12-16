@@ -27,6 +27,9 @@ const FUNCTION_BADGE_PALETTE = [
   'bg-[#3B1E32]/10 text-[#3B1E32] border-[#3B1E32]/20',
 ];
 
+const API_BASE_URL =
+  (import.meta.env.VITE_API_URL as string | undefined) || 'http://localhost:8000';
+
 function readLocalCelebrations(): CelebrationOption[] {
   const keys = ['invite_studio_events_v1', 'invite_studio_celebrations_v1'];
   const collected: CelebrationOption[] = [];
@@ -63,6 +66,13 @@ function readLocalCelebrations(): CelebrationOption[] {
   return collected;
 }
 
+function recalcSummary(list: HouseholdRecord[]) {
+  return {
+    household_count: list.length,
+    guest_count: list.reduce((sum, r) => sum + (Number(r.member_count) || 1), 0),
+  };
+}
+
 export function GuestsPage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -84,6 +94,7 @@ export function GuestsPage() {
   const [selectedFunction, setSelectedFunction] = useState('ALL');
   const [selectedGroup, setSelectedGroup] = useState('ALL');
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const [titleInput, setTitleInput] = useState('');
@@ -98,6 +109,7 @@ export function GuestsPage() {
   const [langVariant, setLangVariant] = useState<LanguageVariant>('slate');
   const [deliveryMethod, setDeliveryMethod] = useState('Digital Card (WhatsApp)');
   const [chosenFunctions, setChosenFunctions] = useState<string[]>([]);
+  const [customFunctionInput, setCustomFunctionInput] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -129,14 +141,6 @@ export function GuestsPage() {
     () => celebrations.find((c) => c.id === selectedCelebrationId) || null,
     [celebrations, selectedCelebrationId]
   );
-
-  useEffect(() => {
-    if (activeCelebration?.functions?.length) {
-      setChosenFunctions(activeCelebration.functions);
-    } else {
-      setChosenFunctions([]);
-    }
-  }, [activeCelebration]);
 
   const loadGuests = useCallback(async () => {
     if (!selectedCelebrationId) return;
@@ -174,6 +178,10 @@ export function GuestsPage() {
     );
     return Array.from(new Set([...fromCel, ...fromRows])).filter(Boolean);
   }, [activeCelebration?.functions, households]);
+
+  const modalFunctionOptions = useMemo(() => {
+    return Array.from(new Set([...functionOptions, ...chosenFunctions])).filter(Boolean);
+  }, [functionOptions, chosenFunctions]);
 
   const groupOptions = useMemo(() => {
     return Array.from(
@@ -216,10 +224,85 @@ export function GuestsPage() {
     });
   }, [households, searchQuery, selectedFunction, selectedGroup]);
 
+  const resetForm = () => {
+    setEditingId(null);
+    setTitleInput('');
+    setAddressInput('');
+    setMembersInput(2);
+    setRelationshipInput('');
+    setGroupInput('');
+    setPhoneInput('');
+    setCityInput('');
+    setLangLabel('English');
+    setLangScript('');
+    setLangVariant('slate');
+    setDeliveryMethod('Digital Card (WhatsApp)');
+    setChosenFunctions(activeCelebration?.functions || []);
+    setCustomFunctionInput('');
+  };
+
+  const openAddModal = () => {
+    resetForm();
+    setChosenFunctions(activeCelebration?.functions || []);
+    setIsAddOpen(true);
+  };
+
+  const openEditModal = (row: HouseholdRecord) => {
+    setEditingId(row.id);
+    setTitleInput(row.household_title || '');
+    setAddressInput(row.form_of_address || '');
+    setMembersInput(Number(row.member_count) || 1);
+    setRelationshipInput(row.relationship || '');
+    setGroupInput(row.household_group || '');
+    setPhoneInput(row.phone || '');
+    setCityInput(row.city || '');
+    setLangLabel(row.language?.label || 'English');
+    setLangScript(row.language?.script || '');
+    setLangVariant(
+      row.language?.variant === 'emerald' || row.language?.variant === 'violet'
+        ? row.language.variant
+        : 'slate'
+    );
+    setDeliveryMethod(row.delivery_method || 'Digital Card (WhatsApp)');
+    setChosenFunctions(
+      Array.isArray(row.assigned_functions) ? row.assigned_functions : []
+    );
+    setCustomFunctionInput('');
+    setIsAddOpen(true);
+  };
+
+  const handleDeleteHousehold = async (id: string) => {
+    setErrorMsg(null);
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/households/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+      if (res.ok) {
+        await loadGuests();
+        return;
+      }
+    } catch {
+      // fallback to local list update when offline or endpoint not yet added
+    }
+
+    setHouseholds((prev) => {
+      const next = prev.filter((item) => item.id !== id);
+      setSummary(recalcSummary(next));
+      return next;
+    });
+  };
+
   const toggleFunction = (fnName: string) => {
     setChosenFunctions((prev) =>
       prev.includes(fnName) ? prev.filter((f) => f !== fnName) : [...prev, fnName]
     );
+  };
+
+  const handleAddCustomFunction = () => {
+    const trimmed = customFunctionInput.trim();
+    if (!trimmed) return;
+    setChosenFunctions((prev) => (prev.includes(trimmed) ? prev : [...prev, trimmed]));
+    setCustomFunctionInput('');
   };
 
   const handleMerge = async () => {
@@ -264,7 +347,7 @@ export function GuestsPage() {
     }
   };
 
-  const handleCreate = async (e: React.FormEvent) => {
+  const handleSaveHousehold = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!titleInput.trim()) return;
 
@@ -286,55 +369,90 @@ export function GuestsPage() {
       language_variant: langVariant,
       assigned_functions: chosenFunctions,
       delivery_method: deliveryMethod,
-      source_label: 'Manual Entry',
+      source_label: editingId ? 'Edited Entry' : 'Manual Entry',
     };
 
     try {
-      await createHouseholdRecord(payload);
-      await loadGuests();
+      if (editingId) {
+        const res = await fetch(
+          `${API_BASE_URL}/api/households/${encodeURIComponent(editingId)}`,
+          {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          }
+        );
+        if (!res.ok) {
+          throw new Error('Backend update unavailable');
+        }
+        await loadGuests();
+      } else {
+        await createHouseholdRecord(payload);
+        await loadGuests();
+      }
     } catch {
-      const localRecord: HouseholdRecord = {
-        id: `local-${Date.now()}`,
-        celebration_id: celId,
-        household_title: payload.household_title,
-        form_of_address: payload.form_of_address,
-        member_count: payload.member_count,
-        relationship: payload.relationship,
-        household_group: payload.household_group,
-        phone: payload.phone,
-        city: payload.city,
-        language: {
-          label: payload.language_label,
-          script: payload.language_script,
-          variant: payload.language_variant,
-        },
-        assigned_functions: payload.assigned_functions,
-        delivery_method: payload.delivery_method,
-        source_label: 'Manual Entry',
-      };
-      setHouseholds((prev) => {
-        const next = [localRecord, ...prev];
-        setSummary({
-          household_count: next.length,
-          guest_count: next.reduce((acc, r) => acc + (Number(r.member_count) || 1), 0),
+      if (editingId) {
+        setHouseholds((prev) => {
+          const next = prev.map((item) =>
+            item.id === editingId
+              ? {
+                  ...item,
+                  household_title: payload.household_title,
+                  form_of_address: payload.form_of_address,
+                  member_count: payload.member_count,
+                  relationship: payload.relationship,
+                  household_group: payload.household_group,
+                  phone: payload.phone,
+                  city: payload.city,
+                  language: {
+                    label: payload.language_label,
+                    script: payload.language_script,
+                    variant: payload.language_variant,
+                  },
+                  assigned_functions: payload.assigned_functions,
+                  delivery_method: payload.delivery_method,
+                  source_label: 'Edited Entry',
+                }
+              : item
+          );
+          setSummary(recalcSummary(next));
+          return next;
         });
-        return next;
-      });
+      } else {
+        const localRecord: HouseholdRecord = {
+          id: `local-${Date.now()}`,
+          celebration_id: celId,
+          household_title: payload.household_title,
+          form_of_address: payload.form_of_address,
+          member_count: payload.member_count,
+          relationship: payload.relationship,
+          household_group: payload.household_group,
+          phone: payload.phone,
+          city: payload.city,
+          language: {
+            label: payload.language_label,
+            script: payload.language_script,
+            variant: payload.language_variant,
+          },
+          assigned_functions: payload.assigned_functions,
+          delivery_method: payload.delivery_method,
+          source_label: 'Manual Entry',
+        };
+        setHouseholds((prev) => {
+          const next = [localRecord, ...prev];
+          setSummary(recalcSummary(next));
+          return next;
+        });
+      }
     } finally {
-      setTitleInput('');
-      setAddressInput('');
-      setRelationshipInput('');
-      setGroupInput('');
-      setPhoneInput('');
-      setCityInput('');
-      setLangScript('');
+      resetForm();
       setIsAddOpen(false);
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F2EC] font-['Lato',sans-serif] text-[#24141B] px-6 py-7">
+    <div className="min-h-screen bg-[#F5F2EC] px-6 py-7 font-['Lato',sans-serif] text-[#24141B]">
       <div className="mx-auto max-w-6xl space-y-5">
         <section className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E4DDD2] bg-gradient-to-r from-[#F3ECE1] via-[#FAF7F2] to-[#EFE6D8] px-6 py-5 shadow-xs sm:flex-row sm:items-center">
           <div>
@@ -383,7 +501,7 @@ export function GuestsPage() {
             </button>
             <button
               type="button"
-              onClick={() => setIsAddOpen(true)}
+              onClick={openAddModal}
               className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#4A1525] px-4 py-2.5 text-sm font-semibold text-[#FDF9F4] shadow-sm transition hover:bg-[#380F1C]"
             >
               + Add Guest / Household
@@ -488,14 +606,15 @@ export function GuestsPage() {
                   <th className="px-4 py-3.5">Phone &amp; City</th>
                   <th className="px-4 py-3.5">Language</th>
                   <th className="px-4 py-3.5">Assigned Functions</th>
-                  <th className="px-6 py-3.5">Method</th>
+                  <th className="px-4 py-3.5">Method</th>
+                  <th className="px-6 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EFE8DD] text-sm">
                 {loading && (
                   <tr>
                     <td
-                      colSpan={6}
+                      colSpan={7}
                       className="px-6 py-10 text-center text-xs text-[#756269]"
                     >
                       Loading households...
@@ -570,8 +689,27 @@ export function GuestsPage() {
                           </div>
                         </td>
 
-                        <td className="px-6 py-4 text-xs font-bold text-[#4A1525]">
+                        <td className="px-4 py-4 text-xs font-bold text-[#4A1525]">
                           {row.delivery_method}
+                        </td>
+
+                        <td className="px-6 py-4 text-right">
+                          <div className="inline-flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(row)}
+                              className="cursor-pointer rounded-lg border border-[#D8CBB8] bg-white px-3 py-1.5 text-xs font-semibold text-[#3B1E32] transition hover:bg-[#EFE7DC]"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleDeleteHousehold(row.id)}
+                              className="cursor-pointer rounded-lg bg-[#FCE8EE] px-3 py-1.5 text-xs font-semibold text-[#9F1D48] transition hover:bg-[#F8D4DF]"
+                            >
+                              Delete
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -580,7 +718,7 @@ export function GuestsPage() {
                 {!loading && filteredHouseholds.length === 0 && (
                   <tr>
                     <td
-                      colSpan={6}
+                      colSpan={7}
                       className="px-6 py-10 text-center text-xs text-[#756269]"
                     >
                       No households recorded yet for this celebration.
@@ -598,18 +736,21 @@ export function GuestsPage() {
           <div className="w-full max-w-lg rounded-2xl border border-[#E4DDD2] bg-[#FAF8F5] p-6 shadow-xl">
             <div className="mb-4 flex items-center justify-between border-b border-[#E4DDD2] pb-3">
               <h2 className="font-['Yrsa',serif] text-2xl font-bold text-[#2A0E19]">
-                Add Guest Household
+                {editingId ? 'Edit Guest Household' : 'Add Guest Household'}
               </h2>
               <button
                 type="button"
-                onClick={() => setIsAddOpen(false)}
+                onClick={() => {
+                  resetForm();
+                  setIsAddOpen(false);
+                }}
                 className="cursor-pointer rounded-lg px-2 py-1 text-xs font-bold text-[#6D5B62] hover:bg-[#EFE7DC]"
               >
                 Close
               </button>
             </div>
 
-            <form onSubmit={handleCreate} className="space-y-3.5 text-sm">
+            <form onSubmit={handleSaveHousehold} className="space-y-3.5 text-sm">
               <div>
                 <label className="mb-1 block text-xs font-bold text-[#4A353E]">
                   Household Formal Title *
@@ -734,7 +875,7 @@ export function GuestsPage() {
 
               <div>
                 <label className="mb-1 block text-xs font-bold text-[#4A353E]">
-                  Delivery Method
+                  Method
                 </label>
                 <select
                   value={deliveryMethod}
@@ -748,13 +889,13 @@ export function GuestsPage() {
                 </select>
               </div>
 
-              {functionOptions.length > 0 && (
-                <div>
-                  <div className="mb-1.5 text-xs font-bold text-[#4A353E]">
-                    Assigned Functions
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {functionOptions.map((fn) => {
+              <div>
+                <div className="mb-1.5 text-xs font-bold text-[#4A353E]">
+                  Assigned Functions
+                </div>
+                {modalFunctionOptions.length > 0 ? (
+                  <div className="mb-2.5 flex flex-wrap gap-2">
+                    {modalFunctionOptions.map((fn) => {
                       const active = chosenFunctions.includes(fn);
                       return (
                         <button
@@ -772,13 +913,43 @@ export function GuestsPage() {
                       );
                     })}
                   </div>
+                ) : (
+                  <p className="mb-2 text-xs text-[#756269]">
+                    No functions added for this celebration yet.
+                  </p>
+                )}
+
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={customFunctionInput}
+                    onChange={(e) => setCustomFunctionInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddCustomFunction();
+                      }
+                    }}
+                    placeholder="Add function name (e.g., Ceremony, Dinner)..."
+                    className="flex-1 rounded-xl border border-[#DFD4C5] bg-white px-3 py-1.5 text-xs focus:border-[#8A6A38] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddCustomFunction}
+                    className="cursor-pointer rounded-xl border border-[#D8CBB8] bg-white px-3 py-1.5 text-xs font-bold text-[#3B1E32] transition hover:bg-[#F5EFE6]"
+                  >
+                    + Add
+                  </button>
                 </div>
-              )}
+              </div>
 
               <div className="flex justify-end gap-2 border-t border-[#E4DDD2] pt-4">
                 <button
                   type="button"
-                  onClick={() => setIsAddOpen(false)}
+                  onClick={() => {
+                    resetForm();
+                    setIsAddOpen(false);
+                  }}
                   className="cursor-pointer rounded-xl border border-[#DFD4C5] bg-white px-4 py-2 text-xs font-bold text-[#4A353E] hover:bg-[#F5EFE6]"
                 >
                   Cancel
@@ -788,7 +959,11 @@ export function GuestsPage() {
                   disabled={submitting}
                   className="cursor-pointer rounded-xl bg-[#4A1525] px-5 py-2 text-xs font-bold text-[#FDF9F4] hover:bg-[#380F1C] disabled:opacity-50"
                 >
-                  {submitting ? 'Saving...' : 'Save Household'}
+                  {submitting
+                    ? 'Saving...'
+                    : editingId
+                      ? 'Update Household'
+                      : 'Save Household'}
                 </button>
               </div>
             </form>

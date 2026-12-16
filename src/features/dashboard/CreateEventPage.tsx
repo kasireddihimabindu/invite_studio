@@ -258,73 +258,73 @@ export default function CreateEventPage({ onCreateEvent }: CreateEventPageProps)
     setTimeout(() => setDraftSavedNotice(false), 2500);
   }
 
- function buildLocalFallbackWording(data: CelebrationFormData): GeneratedWording {
-  const invocationMap: Record<string, string> = {
-    bismillah: 'In the Name of God, Most Gracious, Most Merciful',
-    ganesha: 'With Auspicious Blessings & Mangalam',
-    grace: 'In Grace, Joy & Peace',
-  };
+  function buildLocalFallbackWording(data: CelebrationFormData): GeneratedWording {
+    const invocationMap: Record<string, string> = {
+      bismillah: 'In the Name of God, Most Gracious, Most Merciful',
+      ganesha: 'With Auspicious Blessings & Mangalam',
+      grace: 'In Grace, Joy & Peace',
+    };
 
-  const cities = Array.from(new Set(data.functions.map((f) => f.city).filter(Boolean)));
-  const cityText = cities.length > 0 ? ` in ${cities.join(', ')}` : '';
+    const cities = Array.from(new Set(data.functions.map((f) => f.city).filter(Boolean)));
+    const cityText = cities.length > 0 ? ` in ${cities.join(', ')}` : '';
 
-  return {
-    source: 'local_template',
-    invocationLine: invocationMap[data.invocation] || '',
-    headline:
-      data.greetingTone === 'warm_respectful'
-        ? 'With Warmth & Family Blessings'
-        : 'You Are Cordially Invited',
-    opening:
-      data.greetingTone === 'warm_respectful'
-        ? `${data.hostFamilyName} warmly invites you and your family to share in the joy of ${data.eventTitle}${cityText}.`
-        : `${data.hostFamilyName} invites you to ${data.eventTitle}${cityText}.`,
-    functionLines: data.functions.map((fn) => {
-      const venue = fn.venueName || fn.city || 'Venue details to follow';
-      const note = fn.directions ? ` — ${fn.directions}` : '';
-      return `${fn.name}: ${formatDisplayDate(fn.date)} · ${formatTime12h(fn.startTime)}–${formatTime12h(fn.endTime)} at ${venue}${note}`;
-    }),
-    closing:
-      data.greetingTone === 'warm_respectful'
-        ? 'Your presence and blessings will make our celebration complete.'
-        : 'We look forward to celebrating together.',
-  };
-}
-
-async function handleGenerateWording() {
-  setGeneratingWording(true);
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 3000);
-
-  try {
-    const res = await fetch(`${API_BASE_URL}/api/invitations/generate-wording`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: controller.signal,
-      body: JSON.stringify({
-        eventTitle: formData.eventTitle,
-        hostFamilyName: formData.hostFamilyName,
-        traditionStyle: formData.traditionStyle,
-        visualStyle: formData.visualStyle,
-        languages: formData.languages,
-        invocation: formData.invocation,
-        greetingTone: formData.greetingTone,
-        functions: formData.functions,
+    return {
+      source: 'local_template',
+      invocationLine: invocationMap[data.invocation] || '',
+      headline:
+        data.greetingTone === 'warm_respectful'
+          ? 'With Warmth & Family Blessings'
+          : 'You Are Cordially Invited',
+      opening:
+        data.greetingTone === 'warm_respectful'
+          ? `${data.hostFamilyName} warmly invites you and your family to share in the joy of ${data.eventTitle}${cityText}.`
+          : `${data.hostFamilyName} invites you to ${data.eventTitle}${cityText}.`,
+      functionLines: data.functions.map((fn) => {
+        const venue = fn.venueName || fn.city || 'Venue details to follow';
+        const note = fn.directions ? ` — ${fn.directions}` : '';
+        return `${fn.name}: ${formatDisplayDate(fn.date)} · ${formatTime12h(fn.startTime)}–${formatTime12h(fn.endTime)} at ${venue}${note}`;
       }),
-    });
-    if (res.ok) {
-      const data = (await res.json()) as GeneratedWording;
-      setWording(data);
-      return;
-    }
-    setWording(buildLocalFallbackWording(formData));
-  } catch {
-    setWording(buildLocalFallbackWording(formData));
-  } finally {
-    clearTimeout(timeoutId);
-    setGeneratingWording(false);
+      closing:
+        data.greetingTone === 'warm_respectful'
+          ? 'Your presence and blessings will make our celebration complete.'
+          : 'We look forward to celebrating together.',
+    };
   }
-}
+
+  async function handleGenerateWording() {
+    setGeneratingWording(true);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 3000);
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/invitations/generate-wording`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          eventTitle: formData.eventTitle,
+          hostFamilyName: formData.hostFamilyName,
+          traditionStyle: formData.traditionStyle,
+          visualStyle: formData.visualStyle,
+          languages: formData.languages,
+          invocation: formData.invocation,
+          greetingTone: formData.greetingTone,
+          functions: formData.functions,
+        }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as GeneratedWording;
+        setWording(data);
+        return;
+      }
+      setWording(buildLocalFallbackWording(formData));
+    } catch {
+      setWording(buildLocalFallbackWording(formData));
+    } finally {
+      clearTimeout(timeoutId);
+      setGeneratingWording(false);
+    }
+  }
 
   function goToStep(target: 1 | 2 | 3) {
     setStep(target);
@@ -384,15 +384,6 @@ async function handleGenerateWording() {
         {/* Top Navigation Header */}
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <button
-              type="button"
-              onClick={() => navigate('/')}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#4B164C]/15 bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-[#4B164C] backdrop-blur-xs transition hover:border-[#4B164C]/35 hover:bg-white"
-            >
-              <span>←</span>
-              <span>Back to Events</span>
-            </button>
-            <div className="h-4 w-px bg-[#4B164C]/15" />
             <h1 className="font-serif text-lg font-bold tracking-tight text-[#240B24] sm:text-xl">
               Create New Celebration
             </h1>
@@ -778,105 +769,102 @@ async function handleGenerateWording() {
                       {
                         id: 'warm_respectful',
                         title: 'Warm & Respectful',
-                        desc: 'Honours elders and family relationships in the language you select.',
+                        desc: 'Polite, heartfelt family tone suited for elders and close guests.',
                       },
                       {
-                        id: 'minimalist_modern',
-                        title: 'Minimalist & Modern',
-                        desc: 'Clean, understated wording suitable for any community or occasion.',
+                        id: 'joyful_modern',
+                        title: 'Joyful & Contemporary',
+                        desc: 'Upbeat, welcoming phrasing suited for friends and modern celebrations.',
                       },
                     ] as { id: GreetingTone; title: string; desc: string }[]
                   ).map((tone) => {
-                    const active = formData.greetingTone === tone.id;
+                    const selected = formData.greetingTone === tone.id;
                     return (
                       <button
                         key={tone.id}
                         type="button"
                         onClick={() => updateForm({ greetingTone: tone.id })}
-                        className={`w-full rounded-2xl border p-4 text-left transition-all ${
-                          active
-                            ? 'border-[#4B164C] bg-[#F8EEF2] ring-1 ring-[#4B164C]/30'
-                            : 'border-[#4B164C]/10 bg-[#FAF7F2]/50 hover:border-[#4B164C]/25 hover:bg-white'
+                        className={`w-full rounded-xl border p-3.5 text-left transition ${
+                          selected
+                            ? 'border-[#4B164C] bg-[#F8EEF2] ring-1 ring-[#4B164C]/25'
+                            : 'border-[#4B164C]/10 bg-[#FAF7F2]/50 hover:border-[#4B164C]/25'
                         }`}
                       >
-                        <div className="text-sm font-bold text-[#240B24]">{tone.title}</div>
-                        <div className="mt-1 text-xs leading-relaxed text-[#6E5668]">
-                          {tone.desc}
+                        <div className="text-xs font-bold text-[#240B24] sm:text-sm">
+                          {tone.title}
                         </div>
+                        <div className="mt-0.5 text-xs text-[#6E5668]">{tone.desc}</div>
                       </button>
                     );
                   })}
                 </div>
+
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    disabled={generatingWording}
+                    onClick={() => void handleGenerateWording()}
+                    className="w-full rounded-full border border-[#4B164C]/20 bg-[#FAF7F2] px-4 py-2.5 text-xs font-semibold text-[#4B164C] transition hover:bg-[#F8EEF2] disabled:opacity-50"
+                  >
+                    {generatingWording ? 'Generating Wording...' : 'Regenerate Wording'}
+                  </button>
+                </div>
               </div>
 
               {/* Right Live Preview Card */}
-              <div className="rounded-2xl border border-[#F3CF85]/70 bg-white p-5 shadow-xs sm:p-6 lg:col-span-7 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-[#84264F]">
-                    ✦ AI Suggested Preview ({wording?.source || 'Ready'})
+              <div className="rounded-2xl border border-[#4B164C]/15 bg-gradient-to-br from-[#FFFDF9] via-[#FAF7F2] to-[#F8EEF2] p-6 shadow-xs lg:col-span-7 space-y-4">
+                <div className="flex items-center justify-between border-b border-[#4B164C]/10 pb-3">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#84264F]">
+                    Invitation Preview
                   </span>
-                  <div className="flex items-center gap-2">
-                    <span className="rounded-full bg-[#F8EEF2] px-3 py-0.5 text-[11px] font-semibold text-[#4B164C]">
-                      {formData.visualStyle}
-                    </span>
-                    <button
-                      type="button"
-                      disabled={generatingWording}
-                      onClick={() => void handleGenerateWording()}
-                      className="rounded-full border border-[#4B164C]/20 bg-[#FAF7F2] px-3 py-1 text-xs font-semibold text-[#4B164C] transition hover:bg-[#F8EEF2] disabled:opacity-60"
-                    >
-                      {generatingWording ? 'Generating...' : '↻ Regenerate'}
-                    </button>
-                  </div>
+                  <span className="text-xs text-[#6E5668]">
+                    {formData.languages.join(' · ') || 'English'}
+                  </span>
                 </div>
 
-                <div className="rounded-2xl border border-[#4B164C]/10 bg-[#FAF7F2] p-5 space-y-4">
-                  {wording?.invocationLine && (
-                    <p className="text-xs font-semibold italic text-[#84264F]">
-                      {wording.invocationLine}
+                {wording?.invocationLine && (
+                  <p className="text-center text-xs font-medium italic text-[#84264F]">
+                    {wording.invocationLine}
+                  </p>
+                )}
+
+                <div className="space-y-1.5 text-center">
+                  <p className="text-xs font-semibold uppercase tracking-widest text-[#6E5668]">
+                    {headline}
+                  </p>
+                  <h3 className="font-serif text-2xl font-bold text-[#240B24]">
+                    {formData.eventTitle}
+                  </h3>
+                  <p className="text-xs font-semibold text-[#4B164C]">
+                    {formData.hostFamilyName}
+                  </p>
+                </div>
+
+                <p className="text-center text-sm leading-relaxed text-[#240B24]">
+                  {openingLine}
+                </p>
+
+                <div className="space-y-2 rounded-xl border border-[#4B164C]/10 bg-white/85 p-4">
+                  <div className="text-xs font-bold uppercase tracking-wider text-[#4B164C]">
+                    Schedule &amp; Venues
+                  </div>
+                  {(wording?.functionLines?.length
+                    ? wording.functionLines
+                    : formData.functions.map(
+                        (fn) =>
+                          `${fn.name}: ${formatDisplayDate(fn.date)} · ${formatTime12h(fn.startTime)}–${formatTime12h(fn.endTime)} at ${fn.venueName || fn.city}`
+                      )
+                  ).map((line, idx) => (
+                    <p key={idx} className="text-xs leading-relaxed text-[#240B24]">
+                      {line}
                     </p>
-                  )}
-                  <h4 className="font-serif text-xl font-bold text-[#4B164C]">{headline}</h4>
-                  <p className="text-xs leading-relaxed text-[#3D253C] sm:text-sm">
-                    Dear [Guest Preferred Form of Address],
-                    <br />
-                    {openingLine}
-                  </p>
-
-                  <div className="space-y-2.5">
-                    {wording?.functionLines && wording.functionLines.length > 0
-                      ? wording.functionLines.map((line, idx) => (
-                          <div
-                            key={idx}
-                            className="rounded-xl border border-[#4B164C]/10 bg-white p-3.5 text-xs font-medium text-[#240B24] shadow-2xs"
-                          >
-                            {line}
-                          </div>
-                        ))
-                      : formData.functions.map((fn) => (
-                          <div
-                            key={fn.id}
-                            className="rounded-xl border border-[#4B164C]/10 bg-white p-3.5 text-xs shadow-2xs space-y-1"
-                          >
-                            <div className="font-bold text-[#240B24]">
-                              {fn.name} · {formatDisplayDate(fn.date)}
-                            </div>
-                            <div className="text-[#6E5668]">
-                              {fn.venueName} — {fn.areaOrLocality ? `${fn.areaOrLocality}, ` : ''}
-                              {fn.city}
-                            </div>
-                            {fn.directions && (
-                              <div className="italic text-[#84264F]">{fn.directions}</div>
-                            )}
-                          </div>
-                        ))}
-                  </div>
-
-                  <p className="text-xs text-[#6E5668]">
-                    {wording?.closing ||
-                      'Your presence and blessings mean the world to our family.'}
-                  </p>
+                  ))}
                 </div>
+
+                <p className="text-center text-xs italic text-[#6E5668]">
+                  {wording?.closing ||
+                    'Your presence and blessings will make our celebration complete.'}
+                </p>
               </div>
             </div>
 
@@ -891,23 +879,24 @@ async function handleGenerateWording() {
               <button
                 type="button"
                 disabled={saving}
-                onClick={handleFinish}
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#4B164C] to-[#84264F] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:brightness-105 disabled:opacity-60"
+                onClick={() => void handleFinish()}
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#4B164C] to-[#84264F] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-105 disabled:opacity-50"
               >
-                <span>{saving ? 'Saving...' : 'Save Event & Add Guests'}</span>
-                <span>→</span>
+                <span>{saving ? 'Saving Celebration...' : 'Finish & Create Celebration'}</span>
+                <span>✓</span>
               </button>
             </div>
           </section>
         )}
+      </div>
 
-        {/* Edit Function Modal */}
+      {editingFn && (
         <EditFunctionModal
           functionItem={editingFn}
           onClose={() => setEditingFn(null)}
           onSave={handleSaveFunction}
         />
-      </div>
+      )}
     </div>
   );
 }

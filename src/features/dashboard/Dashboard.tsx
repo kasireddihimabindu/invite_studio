@@ -3,7 +3,7 @@
    ======================================== */
 
 import { useState } from 'react';
-import { Sidebar } from './components/Sidebar';
+import { Sidebar } from '../../components/Sidebar';
 import { MobileHeader } from './components/MobileHeader';
 import { HeroBanner } from './components/HeroBanner';
 import { MetricCards } from './components/MetricCards';
@@ -12,7 +12,7 @@ import { AttentionSection } from './components/AttentionSection';
 
 export default function Dashboard({ events }: { events: EventData[] }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-
+  
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-[#FFF9F2] text-[#2D202B]">
       <MobileHeader onMenuClick={() => setSidebarOpen(true)} />

@@ -1,14 +1,39 @@
-import { useEffect, useState } from 'react';
+/* ========================================
+   INVITE STUDIO — Root Component
+   ======================================== */
+
+import React, { useEffect, useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Dashboard from './features/dashboard/Dashboard';
 import CreateEventPage from './features/dashboard/CreateEventPage';
 import { initialEvents, type EventData } from './features/dashboard/components/EventsSection';
+import { Sidebar } from './components/Sidebar';
 import { CelebrationProvider } from './features/celebration/CelebrationContext';
 import { createCelebration, fetchCelebrations } from './features/celebration/api';
 import { type CelebrationFormData } from './features/celebration/types';
 import { GuestsPage } from './features/guests/GuestsPage';
 
 const EVENTS_STORAGE_KEY = 'invite_studio_events_v1';
+
+function SecondaryPageLayout({ children }: { children: React.ReactNode }) {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  return (
+    <div className="min-h-screen flex flex-col lg:flex-row bg-[#FFF9F2] text-[#2D202B]">
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-[#2D202B]/40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+
+      <main className="flex-1 min-w-0 flex flex-col">{children}</main>
+    </div>
+  );
+}
 
 function AppRoutes() {
   const [events, setEvents] = useState<EventData[]>(() => {
@@ -64,9 +89,20 @@ function AppRoutes() {
       <Route path="/" element={<Dashboard events={events} />} />
       <Route
         path="/create-event"
-        element={<CreateEventPage onCreateEvent={handleCreateEvent} />}
+        element={
+          <SecondaryPageLayout>
+            <CreateEventPage onCreateEvent={handleCreateEvent} />
+          </SecondaryPageLayout>
+        }
       />
-      <Route path="/guests" element={<GuestsPage />} />
+      <Route
+        path="/guests"
+        element={
+          <SecondaryPageLayout>
+            <GuestsPage />
+          </SecondaryPageLayout>
+        }
+      />
       <Route path="*" element={<Dashboard events={events} />} />
     </Routes>
   );

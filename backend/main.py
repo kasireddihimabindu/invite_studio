@@ -1,121 +1,328 @@
+import json
 import os
+import sqlite3
 import urllib.error
+import urllib.parse
 import urllib.request
+import uuid
+from typing import Any, List, Literal, Optional
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+
+DB_PATH = "invite_studio.db"
+
+app = FastAPI(title="Invite Studio API")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
-class WordingGenerateRequest(BaseModel):
-    eventTitle: str
-    hostFamilyName: str
-    traditionStyle: str
-    visualStyle: str
-    languages: list[str] = Field(default_factory=list)
-    invocation: str = "none"
-    greetingTone: Literal["warm_respectful", "minimalist_modern"] = "warm_respectful"
-    functions: list[CelebrationFunction] = Field(default_factory=list)
+def get_db():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
 
 
-def _invocation_header(invocation: str) -> str:
-    mapping = {
-        "bismillah": "In the Name of God, Most Gracious, Most Merciful",
-        "ganesha": "With Auspicious Blessings & Mangalam",
-        "grace": "In Grace, Joy & Peace",
+def init_db():
+    with get_db() as conn:
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS celebrations (
+                id TEXT PRIMARY KEY,
+                title TEXT NOT NULL,
+                data_json TEXT NOT NULL DEFAULT '{}'
+            )
+            """
+        )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS households (
+                id TEXT PRIMARY KEY,
+                celebration_id TEXT NOT NULL,
+                household_title TEXT NOT NULL,
+                form_of_address TEXT NOT NULL,
+                member_count INTEGER NOT NULL DEFAULT 1,
+                relationship TEXT NOT NULL DEFAULT '',
+                household_group TEXT NOT NULL DEFAULT '',
+                phone TEXT NOT NULL DEFAULT '',
+                city TEXT NOT NULL DEFAULT '',
+                language_label TEXT NOT NULL DEFAULT 'English',
+                language_script TEXT,
+                language_variant TEXT NOT NULL DEFAULT 'slate',
+                assigned_functions_json TEXT NOT NULL DEFAULT '[]',
+                delivery_method TEXT NOT NULL DEFAULT 'Digital Card (WhatsApp)',
+                source_label TEXT NOT NULL DEFAULT 'Manual Entry',
+                duplicate_of_id TEXT
+            )
+            """
+        )
+        conn.commit()
+
+
+class CelebrationPayload(BaseModel):
+    id: Optional[str] = None
+    title: Optional[str] = None
+    name: Optional[str] = None
+    functions: List[Any] = Field(default_factory=list)
+
+
+class HouseholdCreate(BaseModel):
+    celebration_id: str
+    household_title: str
+    form_of_address: str
+    member_count: int = 1
+    relationship: str = ""
+    household_group: str = ""
+    phone: str = ""
+    city: str = ""
+    language_label: str = "English"
+    language_script: Optional[str] = None
+    language_variant: Literal["emerald", "slate", "violet"] = "slate"
+    assigned_functions: List[str] = Field(default_factory=list)
+    delivery_method: str = "Digital Card (WhatsApp)"
+    source_label: str = "Manual Entry"
+
+
+class BulkHouseholdImportRequest(BaseModel):
+    celebration_id: str
+    source_label: str = "Recent CSV Import"
+    households: List[HouseholdCreate] = Field(default_factory=list)
+
+
+class MergeDuplicateRequest(BaseModel):
+    primary_id: str
+    duplicate_id: str
+
+
+def _row_to_household(row: sqlite3.Row) -> dict:
+    return {
+        "id": row["id"],
+        "celebration_id": row["celebration_id"],
+        "household_title": row["household_title"],
+        "form_of_address": row["form_of_address"],
+        "member_count": row["member_count"],
+        "relationship": row["relationship"],
+        "household_group": row["household_group"],
+        "phone": row["phone"],
+        "city": row["city"],
+        "language": {
+            "label": row["language_label"],
+            "script": row["language_script"],
+            "variant": row["language_variant"],
+        },
+        "assigned_functions": json.loads(row["assigned_functions_json"] or "[]"),
+        "delivery_method": row["delivery_method"],
+        "source_label": row["source_label"],
+        "duplicate_of_id": row["duplicate_of_id"],
     }
-    return mapping.get(invocation, "")
 
 
-def _fallback_wording(req: WordingGenerateRequest) -> dict:
-    invocation_line = _invocation_header(req.invocation)
-    headline = (
-        "With Warmth & Family Blessings"
-        if req.greetingTone == "warm_respectful"
-        else "You Are Cordially Invited"
-    )
-    cities = ", ".join(sorted({fn.city.strip() for fn in req.functions if fn.city.strip()}))
-    location_phrase = f" in {cities}" if cities else ""
+@app.on_event("startup")
+def on_startup():
+    init_db()
 
-    opening = (
-        f"{req.hostFamilyName} warmly invites you and your family to share in the joy of "
-        f"{req.eventTitle}{location_phrase} ({req.traditionStyle})."
-        if req.greetingTone == "warm_respectful"
-        else f"{req.hostFamilyName} invites you to {req.eventTitle}{location_phrase}."
-    )
 
-    function_lines = []
-    for fn in req.functions:
-        venue_part = fn.venueName.strip() or fn.city.strip() or "Venue details to follow"
-        time_part = f"{fn.date} · {fn.startTime}–{fn.endTime}".strip(" ·")
-        extra = f" — {fn.directions.strip()}" if fn.directions.strip() else ""
-        function_lines.append(f"{fn.name}: {time_part} at {venue_part}{extra}")
+@app.get("/api/celebrations")
+def get_celebrations():
+    init_db()
+    with get_db() as conn:
+        rows = conn.execute("SELECT id, title, data_json FROM celebrations ORDER BY rowid DESC").fetchall()
+    items = []
+    for r in rows:
+        extra = json.loads(r["data_json"] or "{}")
+        extra["id"] = r["id"]
+        extra["title"] = r["title"]
+        items.append(extra)
+    return {"celebrations": items, "items": items}
 
-    closing = (
-        "Your presence and prayers will make our celebration complete."
-        if req.greetingTone == "warm_respectful"
-        else "We look forward to celebrating together."
-    )
+
+@app.post("/api/celebrations", status_code=201)
+def upsert_celebration(payload: CelebrationPayload):
+    init_db()
+    cel_id = payload.id or f"cel-{uuid.uuid4().hex[:8]}"
+    cel_title = (payload.title or payload.name or "Untitled Celebration").strip()
+    raw = payload.model_dump()
+    raw["id"] = cel_id
+    raw["title"] = cel_title
+    with get_db() as conn:
+        conn.execute(
+            """
+            INSERT INTO celebrations (id, title, data_json)
+            VALUES (?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET title = excluded.title, data_json = excluded.data_json
+            """,
+            (cel_id, cel_title, json.dumps(raw)),
+        )
+        conn.commit()
+    return raw
+
+
+@app.get("/api/celebrations/{celebration_id}/households")
+def list_households(celebration_id: str):
+    init_db()
+    with get_db() as conn:
+        rows = conn.execute(
+            """
+            SELECT * FROM households
+            WHERE celebration_id = ? AND duplicate_of_id IS NULL
+            ORDER BY rowid DESC
+            """,
+            (celebration_id,),
+        ).fetchall()
+
+        all_rows = conn.execute(
+            "SELECT * FROM households WHERE celebration_id = ?",
+            (celebration_id,),
+        ).fetchall()
+
+    households = [_row_to_household(r) for r in rows]
+    total_households = len(households)
+    total_guests = sum(h["member_count"] for h in households)
+
+    by_phone: dict[str, list[dict]] = {}
+    for h in [_row_to_household(r) for r in all_rows]:
+        digits = "".join(ch for ch in h["phone"] if ch.isdigit())
+        if len(digits) >= 10:
+            by_phone.setdefault(digits[-10:], []).append(h)
+
+    duplicate_pair = None
+    for _, matches in by_phone.items():
+        active = [m for m in matches if not m["duplicate_of_id"]]
+        if len(active) >= 2:
+            duplicate_pair = {"primary": active[0], "duplicate": active[1]}
+            break
 
     return {
-        "source": "template_fallback",
-        "invocationLine": invocation_line,
-        "headline": headline,
-        "opening": opening,
-        "functionLines": function_lines,
-        "closing": closing,
+        "households": households,
+        "summary": {
+            "household_count": total_households,
+            "guest_count": total_guests,
+        },
+        "duplicate_alert": duplicate_pair,
     }
 
 
-@app.post("/api/invitations/generate-wording")
-def generate_wording(req: WordingGenerateRequest):
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        return _fallback_wording(req)
-
-    prompt = (
-        "Write polite, culturally respectful event invitation wording as JSON with keys: "
-        "invocationLine (string), headline (string), opening (string), "
-        "functionLines (array of short strings), closing (string). "
-        "Respect the chosen invocation strictly; if invocation is 'none', keep invocationLine empty.\n"
-        f"Event Title: {req.eventTitle}\n"
-        f"Host Family: {req.hostFamilyName}\n"
-        f"Tradition Style: {req.traditionStyle}\n"
-        f"Visual Style: {req.visualStyle}\n"
-        f"Languages: {', '.join(req.languages) or 'English'}\n"
-        f"Invocation: {req.invocation}\n"
-        f"Tone: {req.greetingTone}\n"
-        f"Functions: {json.dumps([fn.model_dump() for fn in req.functions])}"
-    )
-
-    url = (
-        "https://generativelanguage.googleapis.com/v1beta/models/"
-        f"gemini-2.5-flash:generateContent?key={urllib.parse.quote(api_key)}"
-    )
-    payload = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"responseMimeType": "application/json"},
-    }
-
-    try:
-        http_req = urllib.request.Request(
-            url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
-            method="POST",
+@app.post("/api/households", status_code=201)
+def create_household(payload: HouseholdCreate):
+    init_db()
+    new_id = f"hh-{uuid.uuid4().hex[:8]}"
+    with get_db() as conn:
+        conn.execute(
+            """
+            INSERT INTO households (
+                id, celebration_id, household_title, form_of_address,
+                member_count, relationship, household_group, phone, city,
+                language_label, language_script, language_variant,
+                assigned_functions_json, delivery_method, source_label
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                new_id,
+                payload.celebration_id,
+                payload.household_title.strip(),
+                payload.form_of_address.strip() or payload.household_title.strip(),
+                max(1, payload.member_count),
+                payload.relationship.strip(),
+                (payload.household_group or payload.relationship).strip(),
+                payload.phone.strip(),
+                payload.city.strip(),
+                payload.language_label,
+                payload.language_script,
+                payload.language_variant,
+                json.dumps(payload.assigned_functions),
+                payload.delivery_method,
+                payload.source_label,
+            ),
         )
-        with urllib.request.urlopen(http_req, timeout=12) as resp:
-            raw = json.loads(resp.read().decode("utf-8"))
-            text = (
-                raw.get("candidates", [{}])[0]
-                .get("content", {})
-                .get("parts", [{}])[0]
-                .get("text", "")
+        conn.commit()
+        row = conn.execute("SELECT * FROM households WHERE id = ?", (new_id,)).fetchone()
+
+    if not row:
+        raise HTTPException(status_code=500, detail="Failed to save household")
+    return _row_to_household(row)
+
+
+@app.post("/api/households/bulk-import", status_code=201)
+def bulk_import_households(payload: BulkHouseholdImportRequest):
+    init_db()
+    created_ids: List[str] = []
+    with get_db() as conn:
+        for item in payload.households:
+            new_id = f"hh-{uuid.uuid4().hex[:8]}"
+            created_ids.append(new_id)
+            conn.execute(
+                """
+                INSERT INTO households (
+                    id, celebration_id, household_title, form_of_address,
+                    member_count, relationship, household_group, phone, city,
+                    language_label, language_script, language_variant,
+                    assigned_functions_json, delivery_method, source_label
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    new_id,
+                    payload.celebration_id,
+                    item.household_title.strip(),
+                    item.form_of_address.strip() or item.household_title.strip(),
+                    max(1, item.member_count),
+                    item.relationship.strip(),
+                    (item.household_group or item.relationship).strip(),
+                    item.phone.strip(),
+                    item.city.strip(),
+                    item.language_label,
+                    item.language_script,
+                    item.language_variant,
+                    json.dumps(item.assigned_functions),
+                    item.delivery_method,
+                    payload.source_label,
+                ),
             )
-            parsed = json.loads(text)
-            return {
-                "source": "gemini_free_tier",
-                "invocationLine": str(parsed.get("invocationLine", "")),
-                "headline": str(parsed.get("headline", "")),
-                "opening": str(parsed.get("opening", "")),
-                "functionLines": list(parsed.get("functionLines") or []),
-                "closing": str(parsed.get("closing", "")),
-            }
-    except (urllib.error.URLError, TimeoutError, ValueError, KeyError):
-        return _fallback_wording(req)
+        conn.commit()
+    return {"imported_count": len(created_ids), "ids": created_ids}
+
+
+@app.post("/api/households/merge")
+def merge_duplicates(req: MergeDuplicateRequest):
+    init_db()
+    with get_db() as conn:
+        primary_row = conn.execute(
+            "SELECT * FROM households WHERE id = ?", (req.primary_id,)
+        ).fetchone()
+        dup_row = conn.execute(
+            "SELECT * FROM households WHERE id = ?", (req.duplicate_id,)
+        ).fetchone()
+
+        if not primary_row or not dup_row:
+            raise HTTPException(status_code=404, detail="Household not found")
+
+        p_funcs = set(json.loads(primary_row["assigned_functions_json"] or "[]"))
+        d_funcs = set(json.loads(dup_row["assigned_functions_json"] or "[]"))
+        merged_funcs = sorted(p_funcs.union(d_funcs))
+        merged_members = max(primary_row["member_count"], dup_row["member_count"])
+
+        conn.execute(
+            """
+            UPDATE households
+            SET member_count = ?, assigned_functions_json = ?
+            WHERE id = ?
+            """,
+            (merged_members, json.dumps(merged_funcs), req.primary_id),
+        )
+        conn.execute(
+            "UPDATE households SET duplicate_of_id = ? WHERE id = ?",
+            (req.primary_id, req.duplicate_id),
+        )
+        conn.commit()
+
+    return {
+        "merged": True,
+        "primary_id": req.primary_id,
+        "duplicate_id": req.duplicate_id,
+    }

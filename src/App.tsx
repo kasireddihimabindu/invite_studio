@@ -1,7 +1,3 @@
-/* ========================================
-   INVITE STUDIO — Root Component
-   ======================================== */
-
 import { useEffect, useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Dashboard from './features/dashboard/Dashboard';
@@ -10,20 +6,28 @@ import { initialEvents, type EventData } from './features/dashboard/components/E
 import { CelebrationProvider } from './features/celebration/CelebrationContext';
 import { createCelebration, fetchCelebrations } from './features/celebration/api';
 import { type CelebrationFormData } from './features/celebration/types';
+import { GuestsPage } from './features/guests/GuestsPage';
 
 const EVENTS_STORAGE_KEY = 'invite_studio_events_v1';
 
 function AppRoutes() {
   const [events, setEvents] = useState<EventData[]>(() => {
-    const saved = localStorage.getItem(EVENTS_STORAGE_KEY);
-    return saved ? (JSON.parse(saved) as EventData[]) : initialEvents;
+    try {
+      const saved = localStorage.getItem(EVENTS_STORAGE_KEY);
+      return saved ? (JSON.parse(saved) as EventData[]) : initialEvents;
+    } catch {
+      return initialEvents;
+    }
   });
 
   useEffect(() => {
     fetchCelebrations()
       .then((remote) => {
-        if (remote.length > 0) {
-          localStorage.setItem('invite_studio_celebrations_v1', JSON.stringify(remote));
+        if (Array.isArray(remote) && remote.length > 0) {
+          localStorage.setItem(
+            'invite_studio_celebrations_v1',
+            JSON.stringify(remote)
+          );
         }
       })
       .catch(() => {
@@ -38,7 +42,6 @@ function AppRoutes() {
       return updated;
     });
 
-    // Best-effort sync to FastAPI backend when available
     const apiPayload: CelebrationFormData = {
       occasion: 'wedding',
       eventTitle: newEvent.title ?? 'New Celebration',
@@ -52,17 +55,19 @@ function AppRoutes() {
     };
 
     createCelebration(apiPayload).catch(() => {
-      // Offline / static hosting fallback already saved in state & localStorage
+      // Offline fallback already saved
     });
   }
 
   return (
     <Routes>
-      <Route path="*" element={<Dashboard events={events} />} />
+      <Route path="/" element={<Dashboard events={events} />} />
       <Route
         path="/create-event"
         element={<CreateEventPage onCreateEvent={handleCreateEvent} />}
       />
+      <Route path="/guests" element={<GuestsPage />} />
+      <Route path="*" element={<Dashboard events={events} />} />
     </Routes>
   );
 }

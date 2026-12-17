@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import './globals.css';
 
+
+
 @theme {
   /* ---- Colors (exact Stitch names: bg-light-primary, text-light-on-surface, etc.) ---- 
   --color-light-primary: #00535B;

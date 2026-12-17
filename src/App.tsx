@@ -8,10 +8,13 @@ import Dashboard from './features/dashboard/Dashboard';
 import CreateEventPage from './features/dashboard/CreateEventPage';
 import { initialEvents, type EventData } from './features/dashboard/components/EventsSection';
 import { Sidebar } from './components/Sidebar';
+import { ThemeToggle } from './components/ThemeToggle';
 import { CelebrationProvider } from './features/celebration/CelebrationContext';
+import { ThemeProvider } from './features/theme/ThemeContext';
 import { createCelebration, fetchCelebrations } from './features/celebration/api';
 import { type CelebrationFormData } from './features/celebration/types';
 import { GuestsPage } from './features/guests/GuestsPage';
+import { DesignStudioPage } from './features/design-studio/DesignStudioPage';
 
 const EVENTS_STORAGE_KEY = 'invite_studio_events_v1';
 
@@ -19,7 +22,7 @@ function SecondaryPageLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-[#FFF9F2] text-[#2D202B]">
+    <div className="min-h-screen flex flex-col lg:flex-row bg-[#FFF9F2] text-[#2D202B] transition-colors dark:bg-[#160F13] dark:text-[#F3E8E0]">
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-40 bg-[#2D202B]/40 lg:hidden"
@@ -30,7 +33,19 @@ function SecondaryPageLayout({ children }: { children: React.ReactNode }) {
 
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      <main className="flex-1 min-w-0 flex flex-col">{children}</main>
+      <main className="flex-1 min-w-0 flex flex-col">
+        <div className="flex items-center justify-between border-b border-[#E4DDD2] bg-[#FAF8F5]/90 px-6 py-2.5 backdrop-blur-xs dark:border-[#3A262F] dark:bg-[#1E1419]/90 lg:justify-end">
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(true)}
+            className="rounded-lg border border-[#D8CBB8] bg-white px-3 py-1.5 text-xs font-bold text-[#3B1E32] dark:border-[#4A323C] dark:bg-[#2B1B22] dark:text-[#F5EAE0] lg:hidden"
+          >
+            Menu
+          </button>
+          <ThemeToggle />
+        </div>
+        {children}
+      </main>
     </div>
   );
 }
@@ -103,6 +118,14 @@ function AppRoutes() {
           </SecondaryPageLayout>
         }
       />
+      <Route
+        path="/design-studio"
+        element={
+          <SecondaryPageLayout>
+            <DesignStudioPage />
+          </SecondaryPageLayout>
+        }
+      />
       <Route path="*" element={<Dashboard events={events} />} />
     </Routes>
   );
@@ -110,9 +133,11 @@ function AppRoutes() {
 
 function App() {
   return (
-    <CelebrationProvider>
-      <AppRoutes />
-    </CelebrationProvider>
+    <ThemeProvider>
+      <CelebrationProvider>
+        <AppRoutes />
+      </CelebrationProvider>
+    </ThemeProvider>
   );
 }
 

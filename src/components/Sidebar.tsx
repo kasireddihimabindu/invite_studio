@@ -3,6 +3,7 @@
    ======================================== */
 
 import { NavLink } from 'react-router-dom';
+import { ThemeToggle } from './ThemeToggle';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -148,3 +149,6 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     </aside>
   );
 }
+<div className="px-4 pb-3 pt-1">
+  <ThemeToggle />
+</div>

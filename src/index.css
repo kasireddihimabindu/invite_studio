@@ -1,3 +1,121 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ========================================
+   Global Dark Mode Overrides (High Contrast)
+   ======================================== */
+.dark,
+.dark body {
+  background-color: #140D11;
+  color: #F5ECE4;
+}
+
+/* Sidebar, Header, Main shell */
+.dark aside,
+.dark nav,
+.dark header {
+  background-color: #1B1217 !important;
+  border-color: #38252E !important;
+  color: #F5ECE4 !important;
+}
+
+/* Cards & surfaces */
+.dark [class*="bg-[#FFF9F2]"],
+.dark [class*="bg-[#F5F2EC]"],
+.dark [class*="bg-[#FAF8F5]"],
+.dark [class*="bg-[#FCF9F4]"],
+.dark [class*="bg-white"] {
+  background-color: #21161C !important;
+  color: #F5ECE4 !important;
+}
+
+/* Keep primary maroon/burgundy buttons and active pills crisp */
+.dark [class*="bg-[#4A1525]"],
+.dark [class*="bg-[#6B1D45]"],
+.dark [class*="bg-[#5C1A3B]"] {
+  color: #FFFFFF !important;
+}
+
+/* Secondary / badge / pill chips */
+.dark [class*="bg-[#F3ECE1]"],
+.dark [class*="bg-gray-100"],
+.dark [class*="bg-slate-100"] {
+  background-color: #2D1F26 !important;
+  color: #F2E6DC !important;
+}
+
+/* Inputs, selects, textareas */
+.dark input,
+.dark select,
+.dark textarea {
+  background-color: #2A1C23 !important;
+  border-color: #4D3540 !important;
+  color: #F5ECE4 !important;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #A8949E !important;
+}
+
+/* Borders */
+.dark [class*="border-[#E4DDD2]"],
+.dark [class*="border-[#E2D8CA]"],
+.dark [class*="border-[#D8CBB8]"],
+.dark [class*="border-[#DFD4C5]"],
+.dark [class*="border-gray-"],
+.dark [class*="border-slate-"] {
+  border-color: #3C2832 !important;
+}
+
+/* Force readable light text for dark custom hexes & Tailwind grays */
+.dark h1,
+.dark h2,
+.dark h3,
+.dark h4,
+.dark strong,
+.dark [class*="text-[#2A0E19]"],
+.dark [class*="text-[#2D202B]"],
+.dark [class*="text-[#24141B]"],
+.dark [class*="text-[#3B1E32]"],
+.dark [class*="text-gray-900"],
+.dark [class*="text-gray-800"],
+.dark [class*="text-slate-900"],
+.dark [class*="text-slate-800"] {
+  color: #FAF2EC !important;
+}
+
+.dark p,
+.dark span,
+.dark label,
+.dark a,
+.dark button:not([class*="bg-[#4A1525]"]),
+.dark [class*="text-[#4A353E]"],
+.dark [class*="text-[#5E4952]"],
+.dark [class*="text-[#6B5860]"],
+.dark [class*="text-[#756269]"],
+.dark [class*="text-gray-700"],
+.dark [class*="text-gray-600"],
+.dark [class*="text-gray-500"],
+.dark [class*="text-slate-700"],
+.dark [class*="text-slate-600"],
+.dark [class*="text-slate-500"] {
+  color: #D8C7CE !important;
+}
+
+/* Keep icons readable in sidebar */
+.dark aside svg,
+.dark nav svg {
+  color: #D8C7CE !important;
+}
+
+/* Keep subtle muted captions distinct */
+.dark [class*="text-gray-400"],
+.dark [class*="text-slate-400"] {
+  color: #B4A0A9 !important;
+}
+
+
 :root {
   --text: #6b6375;
   --text-h: #08060d;
@@ -108,6 +226,120 @@ code {
   line-height: 135%;
   padding: 4px 8px;
   background: var(--code-bg);
+}
+
+/* ========================================
+   Global Dark Mode Overrides (High Contrast)
+   ======================================== */
+.dark,
+.dark body {
+  background-color: #140D11;
+  color: #F5ECE4;
+}
+
+/* Sidebar, Header, Main shell */
+.dark aside,
+.dark nav,
+.dark header {
+  background-color: #1B1217 !important;
+  border-color: #38252E !important;
+  color: #F5ECE4 !important;
+}
+
+/* Cards & surfaces */
+.dark [class*="bg-[#FFF9F2]"],
+.dark [class*="bg-[#F5F2EC]"],
+.dark [class*="bg-[#FAF8F5]"],
+.dark [class*="bg-[#FCF9F4]"],
+.dark [class*="bg-white"] {
+  background-color: #21161C !important;
+  color: #F5ECE4 !important;
+}
+
+/* Keep primary maroon/burgundy buttons and active pills crisp */
+.dark [class*="bg-[#4A1525]"],
+.dark [class*="bg-[#6B1D45]"],
+.dark [class*="bg-[#5C1A3B]"] {
+  color: #FFFFFF !important;
+}
+
+/* Secondary / badge / pill chips */
+.dark [class*="bg-[#F3ECE1]"],
+.dark [class*="bg-gray-100"],
+.dark [class*="bg-slate-100"] {
+  background-color: #2D1F26 !important;
+  color: #F2E6DC !important;
+}
+
+/* Inputs, selects, textareas */
+.dark input,
+.dark select,
+.dark textarea {
+  background-color: #2A1C23 !important;
+  border-color: #4D3540 !important;
+  color: #F5ECE4 !important;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #A8949E !important;
+}
+
+/* Borders */
+.dark [class*="border-[#E4DDD2]"],
+.dark [class*="border-[#E2D8CA]"],
+.dark [class*="border-[#D8CBB8]"],
+.dark [class*="border-[#DFD4C5]"],
+.dark [class*="border-gray-"],
+.dark [class*="border-slate-"] {
+  border-color: #3C2832 !important;
+}
+
+/* Force readable light text for dark custom hexes & Tailwind grays */
+.dark h1,
+.dark h2,
+.dark h3,
+.dark h4,
+.dark strong,
+.dark [class*="text-[#2A0E19]"],
+.dark [class*="text-[#2D202B]"],
+.dark [class*="text-[#24141B]"],
+.dark [class*="text-[#3B1E32]"],
+.dark [class*="text-gray-900"],
+.dark [class*="text-gray-800"],
+.dark [class*="text-slate-900"],
+.dark [class*="text-slate-800"] {
+  color: #FAF2EC !important;
+}
+
+.dark p,
+.dark span,
+.dark label,
+.dark a,
+.dark button:not([class*="bg-[#4A1525]"]),
+.dark [class*="text-[#4A353E]"],
+.dark [class*="text-[#5E4952]"],
+.dark [class*="text-[#6B5860]"],
+.dark [class*="text-[#756269]"],
+.dark [class*="text-gray-700"],
+.dark [class*="text-gray-600"],
+.dark [class*="text-gray-500"],
+.dark [class*="text-slate-700"],
+.dark [class*="text-slate-600"],
+.dark [class*="text-slate-500"] {
+  color: #D8C7CE !important;
+}
+
+/* Keep icons readable in sidebar */
+.dark aside svg,
+.dark nav svg {
+  color: #D8C7CE !important;
+}
+
+/* Keep subtle muted captions distinct */
+.dark [class*="text-gray-400"],
+.dark [class*="text-slate-400"] {
+  color: #B4A0A9 !important;
 }
 
 @theme {

@@ -1,9 +1,5 @@
 import json
-import os
 import sqlite3
-import urllib.error
-import urllib.parse
-import urllib.request
 import uuid
 from typing import Any, List, Literal, Optional
 
@@ -22,6 +18,111 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+DEFAULT_TEMPLATES = [
+    {
+        "id": "tpl-scalloped",
+        "name": "Scalloped Arch",
+        "tradition": "Classic Arch",
+        "style": "Minimalist",
+        "accent": "#8A6A38",
+        "surface": "#FCF9F4",
+        "border": "#D8CBB8",
+    },
+    {
+        "id": "tpl-olive",
+        "name": "Olive & Grace",
+        "tradition": "Botanical",
+        "style": "Editorial",
+        "accent": "#3E6B52",
+        "surface": "#F7FBF8",
+        "border": "#C5DACD",
+    },
+    {
+        "id": "tpl-courtyard",
+        "name": "Warm Courtyard",
+        "tradition": "Secular",
+        "style": "Contemporary",
+        "accent": "#9A5B32",
+        "surface": "#FCF7F2",
+        "border": "#E5D2BF",
+    },
+    {
+        "id": "tpl-marigold",
+        "name": "Marigold Arch",
+        "tradition": "Festive",
+        "style": "Traditional",
+        "accent": "#B87A24",
+        "surface": "#FDF9EE",
+        "border": "#E9D6A7",
+    },
+    {
+        "id": "tpl-lotus",
+        "name": "Lotus Serenity",
+        "tradition": "Floral",
+        "style": "Minimalist",
+        "accent": "#6E4A75",
+        "surface": "#FAF6FB",
+        "border": "#DFD1E3",
+    },
+    {
+        "id": "tpl-jewel",
+        "name": "Jewel Pavilion",
+        "tradition": "Royal",
+        "style": "Traditional",
+        "accent": "#4A1525",
+        "surface": "#FAF4F5",
+        "border": "#D9C3C9",
+    },
+]
+
+DUMMY_DRAFTS = [
+    {
+        "id": "ds-demo-1",
+        "celebration_id": "default-celebration",
+        "function_name": "Welcome Gathering",
+        "script_language": "English",
+        "template_id": "tpl-courtyard",
+        "custom_artwork_name": None,
+        "custom_artwork_data": None,
+        "host_names": "The Deshmukh & Rao Families",
+        "function_title": "Welcome Gathering",
+        "date_time": "14 Feb 2027 · 06:30 PM",
+        "venue": "The Courtyard Pavilion, Bengaluru",
+        "wording": "With gratitude and joy, The Deshmukh & Rao Families warmly invite [Guest Preferred Form of Address] to join us for an intimate evening welcome.",
+        "status": "DRAFT",
+    },
+    {
+        "id": "ds-demo-2",
+        "celebration_id": "default-celebration",
+        "function_name": "Main Ceremony",
+        "script_language": "English",
+        "template_id": "tpl-scalloped",
+        "custom_artwork_name": None,
+        "custom_artwork_data": None,
+        "host_names": "The Deshmukh & Rao Families",
+        "function_title": "Main Ceremony",
+        "date_time": "15 Feb 2027 · 11:30 AM",
+        "venue": "The Courtyard Pavilion, Bengaluru",
+        "wording": "With gratitude and joy, The Deshmukh & Rao Families warmly invite [Guest Preferred Form of Address] to grace the Main Ceremony with your presence and blessings.",
+        "status": "DRAFT",
+    },
+    {
+        "id": "ds-demo-3",
+        "celebration_id": "default-celebration",
+        "function_name": "Reception Dinner",
+        "script_language": "English",
+        "template_id": "tpl-olive",
+        "custom_artwork_name": None,
+        "custom_artwork_data": None,
+        "host_names": "The Deshmukh & Rao Families",
+        "function_title": "Reception Dinner",
+        "date_time": "15 Feb 2027 · 07:30 PM",
+        "venue": "Grand Lawn, Bengaluru",
+        "wording": "Together with loved ones, The Deshmukh & Rao Families joyfully invite [Guest Preferred Form of Address] to celebrate over dinner and music.",
+        "status": "DRAFT",
+    },
+]
 
 
 def get_db():
@@ -63,6 +164,55 @@ def init_db():
             )
             """
         )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS design_drafts (
+                id TEXT PRIMARY KEY,
+                celebration_id TEXT NOT NULL,
+                function_name TEXT NOT NULL,
+                script_language TEXT NOT NULL DEFAULT 'English',
+                template_id TEXT NOT NULL DEFAULT 'tpl-scalloped',
+                custom_artwork_name TEXT,
+                custom_artwork_data TEXT,
+                host_names TEXT NOT NULL DEFAULT '',
+                function_title TEXT NOT NULL DEFAULT '',
+                date_time TEXT NOT NULL DEFAULT '',
+                venue TEXT NOT NULL DEFAULT '',
+                wording TEXT NOT NULL DEFAULT '',
+                status TEXT NOT NULL DEFAULT 'DRAFT',
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(celebration_id, function_name)
+            )
+            """
+        )
+
+        existing_drafts = conn.execute("SELECT COUNT(*) AS cnt FROM design_drafts").fetchone()
+        if existing_drafts and existing_drafts["cnt"] == 0:
+            for d in DUMMY_DRAFTS:
+                conn.execute(
+                    """
+                    INSERT OR IGNORE INTO design_drafts (
+                        id, celebration_id, function_name, script_language, template_id,
+                        custom_artwork_name, custom_artwork_data, host_names,
+                        function_title, date_time, venue, wording, status
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        d["id"],
+                        d["celebration_id"],
+                        d["function_name"],
+                        d["script_language"],
+                        d["template_id"],
+                        d["custom_artwork_name"],
+                        d["custom_artwork_data"],
+                        d["host_names"],
+                        d["function_title"],
+                        d["date_time"],
+                        d["venue"],
+                        d["wording"],
+                        d["status"],
+                    ),
+                )
         conn.commit()
 
 
@@ -101,6 +251,27 @@ class MergeDuplicateRequest(BaseModel):
     duplicate_id: str
 
 
+class DesignDraftPayload(BaseModel):
+    celebration_id: str
+    function_name: str
+    script_language: str = "English"
+    template_id: str = "tpl-scalloped"
+    custom_artwork_name: Optional[str] = None
+    custom_artwork_data: Optional[str] = None
+    host_names: str = ""
+    function_title: str = ""
+    date_time: str = ""
+    venue: str = ""
+    wording: str = ""
+    status: Literal["DRAFT", "PENDING_APPROVAL", "APPROVED"] = "DRAFT"
+
+
+class WordingSuggestionRequest(BaseModel):
+    host_names: str = ""
+    function_title: str = "Celebration"
+    script_language: str = "English"
+
+
 def _row_to_household(row: sqlite3.Row) -> dict:
     return {
         "id": row["id"],
@@ -133,7 +304,9 @@ def on_startup():
 def get_celebrations():
     init_db()
     with get_db() as conn:
-        rows = conn.execute("SELECT id, title, data_json FROM celebrations ORDER BY rowid DESC").fetchall()
+        rows = conn.execute(
+            "SELECT id, title, data_json FROM celebrations ORDER BY rowid DESC"
+        ).fetchall()
     items = []
     for r in rows:
         extra = json.loads(r["data_json"] or "{}")
@@ -248,6 +421,7 @@ def create_household(payload: HouseholdCreate):
         raise HTTPException(status_code=500, detail="Failed to save household")
     return _row_to_household(row)
 
+
 @app.put("/api/households/{household_id}")
 def update_household(household_id: str, payload: HouseholdCreate):
     init_db()
@@ -310,19 +484,17 @@ def update_household(household_id: str, payload: HouseholdCreate):
 def delete_household(household_id: str):
     init_db()
     with get_db() as conn:
-        # Clear duplicate_of_id references if another row pointed to this record
         conn.execute(
             "UPDATE households SET duplicate_of_id = NULL WHERE duplicate_of_id = ?",
             (household_id,),
         )
-        cur = conn.execute(
-            "DELETE FROM households WHERE id = ?", (household_id,)
-        )
+        cur = conn.execute("DELETE FROM households WHERE id = ?", (household_id,))
         conn.commit()
 
     if cur.rowcount == 0:
         raise HTTPException(status_code=404, detail="Household not found")
     return {"deleted": True, "id": household_id}
+
 
 @app.post("/api/households/bulk-import", status_code=201)
 def bulk_import_households(payload: BulkHouseholdImportRequest):
@@ -401,3 +573,84 @@ def merge_duplicates(req: MergeDuplicateRequest):
         "primary_id": req.primary_id,
         "duplicate_id": req.duplicate_id,
     }
+
+
+@app.get("/api/design-studio/templates")
+def get_design_templates(tradition: str = "ALL", style: str = "ALL"):
+    items = DEFAULT_TEMPLATES
+    if tradition != "ALL":
+        items = [t for t in items if t["tradition"].lower() == tradition.lower()]
+    if style != "ALL":
+        items = [t for t in items if t["style"].lower() == style.lower()]
+    return {"templates": items}
+
+
+@app.get("/api/design-studio/drafts/{celebration_id}")
+def get_design_drafts(celebration_id: str):
+    init_db()
+    with get_db() as conn:
+        rows = conn.execute(
+            "SELECT * FROM design_drafts WHERE celebration_id = ? ORDER BY rowid ASC",
+            (celebration_id,),
+        ).fetchall()
+    return {"drafts": [dict(r) for r in rows]}
+
+
+@app.post("/api/design-studio/drafts")
+def save_design_draft(payload: DesignDraftPayload):
+    init_db()
+    draft_id = f"ds-{uuid.uuid4().hex[:8]}"
+    with get_db() as conn:
+        conn.execute(
+            """
+            INSERT INTO design_drafts (
+                id, celebration_id, function_name, script_language, template_id,
+                custom_artwork_name, custom_artwork_data, host_names,
+                function_title, date_time, venue, wording, status, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+            ON CONFLICT(celebration_id, function_name) DO UPDATE SET
+                script_language = excluded.script_language,
+                template_id = excluded.template_id,
+                custom_artwork_name = excluded.custom_artwork_name,
+                custom_artwork_data = excluded.custom_artwork_data,
+                host_names = excluded.host_names,
+                function_title = excluded.function_title,
+                date_time = excluded.date_time,
+                venue = excluded.venue,
+                wording = excluded.wording,
+                status = excluded.status,
+                updated_at = CURRENT_TIMESTAMP
+            """,
+            (
+                draft_id,
+                payload.celebration_id,
+                payload.function_name,
+                payload.script_language,
+                payload.template_id,
+                payload.custom_artwork_name,
+                payload.custom_artwork_data,
+                payload.host_names,
+                payload.function_title,
+                payload.date_time,
+                payload.venue,
+                payload.wording,
+                payload.status,
+            ),
+        )
+        conn.commit()
+        row = conn.execute(
+            "SELECT * FROM design_drafts WHERE celebration_id = ? AND function_name = ?",
+            (payload.celebration_id, payload.function_name),
+        ).fetchone()
+    return {"saved": True, "draft": dict(row)}
+
+
+@app.post("/api/design-studio/suggest-wording")
+def suggest_wording(req: WordingSuggestionRequest):
+    hosts = req.host_names.strip() or "Our Families"
+    fn_title = req.function_title.strip() or "Celebration"
+    suggestion = (
+        f"With gratitude and joy, {hosts} warmly invite [Guest Preferred Form of Address] "
+        f"to grace the {fn_title} with your presence, blessings, and good wishes."
+    )
+    return {"wording": suggestion, "script_language": req.script_language}

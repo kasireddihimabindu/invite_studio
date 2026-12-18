@@ -25,13 +25,13 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     <aside
       id="app-sidebar"
       className={`
-        hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0
+        lg:flex lg:flex-col lg:w-64 lg:shrink-0
         fixed lg:static inset-y-0 left-0 z-50 w-72
         bg-light-surface-container-low border-r border-light-outline-variant
+        dark:bg-[#181D28] dark:border-[#2D3748]
         justify-between p-gutter-lg
         transition-transform duration-300 ease-out
         ${isOpen ? 'flex' : 'hidden'}
-        ${!isOpen ? 'lg:flex' : ''}
       `}
       aria-label="Primary navigation"
     >
@@ -40,10 +40,10 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         <div className="flex items-center justify-between">
           <NavLink
             to="/"
-            className="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B164C] rounded-md"
+            onClick={onClose}
+            className="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#57248A] rounded-md"
           >
-            {/* Bespoke Envelope & Wax Seal Emblem */}
-            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#4B164C] to-[#84264F] border border-[#F3CF85]/35 flex items-center justify-center shadow-sm shrink-0">
+            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#57248A] to-[#B31558] border border-white/20 flex items-center justify-center shadow-sm shrink-0">
               <svg
                 width="22"
                 height="22"
@@ -57,26 +57,25 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   width="18"
                   height="14"
                   rx="2"
-                  stroke="#F3CF85"
+                  stroke="#FFFFFF"
                   strokeWidth="1.4"
                 />
                 <path
                   d="M3.5 6L12 12.5L20.5 6"
-                  stroke="#F3CF85"
+                  stroke="#FFFFFF"
                   strokeWidth="1.4"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
-                <circle cx="12" cy="12.5" r="2.2" fill="#F3CF85" />
+                <circle cx="12" cy="12.5" r="2.2" fill="#FFFFFF" />
               </svg>
             </div>
 
-            {/* Studio Masthead Typography */}
             <div className="flex flex-col gap-0.5">
-              <span className="font-headline font-semibold text-[21px] tracking-[-0.01em] text-[#2D202B] leading-none">
+              <span className="font-headline font-semibold text-[21px] tracking-[-0.01em] text-[#281B30] dark:text-[#F1F5F9] leading-none">
                 Invite Studio
               </span>
-              <span className="font-label text-[11px] uppercase tracking-[0.08em] text-[#84264F]">
+              <span className="font-label text-[11px] uppercase tracking-[0.08em] text-[#7434B5] dark:text-[#C4B5FD]">
                 Family workspace
               </span>
             </div>
@@ -85,7 +84,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           <button
             type="button"
             aria-label="Close navigation menu"
-            className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-full text-light-on-surface-variant hover:bg-light-surface-container"
+            className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-full text-light-on-surface-variant hover:bg-light-surface-container dark:text-[#CBD5E1] dark:hover:bg-[#263044]"
             onClick={onClose}
           >
             <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
@@ -105,8 +104,8 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 flex items-center gap-3 px-3 py-2.5 rounded-md font-label text-label-lg transition-colors duration-state-change
                 ${
                   isActive
-                    ? 'bg-[#4B164C] text-white shadow-sm'
-                    : 'text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface'
+                    ? 'bg-[#57248A] text-white shadow-sm'
+                    : 'text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface dark:text-[#CBD5E1] dark:hover:bg-[#263044] dark:hover:text-[#F1F5F9]'
                 }
               `}
               onClick={onClose}
@@ -120,11 +119,13 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         </nav>
       </div>
 
-      {/* Bottom: Host Family & Settings */}
-      <div className="pt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+      {/* Bottom: Theme Switch, Host Family & Settings */}
+      <div className="pt-gutter-md border-t border-light-outline-variant dark:border-[#2D3748] flex flex-col gap-gutter-sm">
+        <ThemeToggle />
+
         <NavLink
           to="/settings"
-          className="flex items-center gap-3 px-3 py-2 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface font-label text-label-md transition-colors duration-state-change"
+          className="flex items-center gap-3 px-3 py-2 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-on-surface dark:text-[#CBD5E1] dark:hover:bg-[#263044] dark:hover:text-[#F1F5F9] font-label text-label-md transition-colors duration-state-change"
           onClick={onClose}
         >
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
@@ -132,15 +133,16 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           </span>
           <span>Language & Settings</span>
         </NavLink>
-        <div className="flex items-center gap-3 px-3 py-2 rounded-md bg-white border border-[#E8DCD6]">
-          <div className="w-9 h-9 rounded-full bg-[#4B164C] text-[#F3CF85] flex items-center justify-center font-label text-label-md shrink-0 shadow-sm">
+
+        <div className="flex items-center gap-3 px-3 py-2 rounded-md bg-white border border-[#E8DCD6] dark:bg-[#1E2534] dark:border-[#2D3748]">
+          <div className="w-9 h-9 rounded-full bg-[#57248A] text-white flex items-center justify-center font-label text-label-md shrink-0 shadow-sm">
             MS
           </div>
           <div className="min-w-0">
-            <p className="font-label text-label-md text-light-on-surface truncate">
+            <p className="font-label text-label-md text-light-on-surface dark:text-[#F1F5F9] truncate">
               Meera & Vikram Sharma
             </p>
-            <p className="font-body text-body-md text-light-on-surface-variant truncate">
+            <p className="font-body text-body-md text-light-on-surface-variant dark:text-[#94A3B8] truncate">
               Host Family · Jaipur
             </p>
           </div>
@@ -149,6 +151,3 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     </aside>
   );
 }
-<div className="px-4 pb-3 pt-1">
-  <ThemeToggle />
-</div>

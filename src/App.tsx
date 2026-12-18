@@ -1,20 +1,16 @@
-/* ========================================
-   INVITE STUDIO — Root Component
-   ======================================== */
-
 import React, { useEffect, useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Dashboard from './features/dashboard/Dashboard';
 import CreateEventPage from './features/dashboard/CreateEventPage';
 import { initialEvents, type EventData } from './features/dashboard/components/EventsSection';
 import { Sidebar } from './components/Sidebar';
-import { ThemeToggle } from './components/ThemeToggle';
 import { CelebrationProvider } from './features/celebration/CelebrationContext';
 import { ThemeProvider } from './features/theme/ThemeContext';
 import { createCelebration, fetchCelebrations } from './features/celebration/api';
 import { type CelebrationFormData } from './features/celebration/types';
 import { GuestsPage } from './features/guests/GuestsPage';
 import { DesignStudioPage } from './features/design-studio/DesignStudioPage';
+import { PersonalVisitsCallsPage } from './features/visits/PersonalVisitsCallsPage';
 
 const EVENTS_STORAGE_KEY = 'invite_studio_events_v1';
 
@@ -22,10 +18,13 @@ function SecondaryPageLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-[#FFF9F2] text-[#2D202B] transition-colors dark:bg-[#160F13] dark:text-[#F3E8E0]">
+    <div
+      data-page-root
+      className="min-h-screen flex flex-col lg:flex-row app-page-shell"
+    >
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-[#2D202B]/40 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
           aria-hidden="true"
         />
@@ -34,15 +33,14 @@ function SecondaryPageLayout({ children }: { children: React.ReactNode }) {
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       <main className="flex-1 min-w-0 flex flex-col">
-        <div className="flex items-center justify-between border-b border-[#E4DDD2] bg-[#FAF8F5]/90 px-6 py-2.5 backdrop-blur-xs dark:border-[#3A262F] dark:bg-[#1E1419]/90 lg:justify-end">
+        <div className="flex items-center border-b border-[#E4DDD2] bg-[#FAF8F5]/90 px-4 py-2.5 lg:hidden dark:border-[#2D3748] dark:bg-[#181D28]/90">
           <button
             type="button"
             onClick={() => setSidebarOpen(true)}
-            className="rounded-lg border border-[#D8CBB8] bg-white px-3 py-1.5 text-xs font-bold text-[#3B1E32] dark:border-[#4A323C] dark:bg-[#2B1B22] dark:text-[#F5EAE0] lg:hidden"
+            className="rounded-lg border border-[#D8CBB8] bg-white px-3 py-1.5 text-xs font-bold text-[#281B30] dark:border-[#334155] dark:bg-[#1E2534] dark:text-[#F1F5F9]"
           >
             Menu
           </button>
-          <ThemeToggle />
         </div>
         {children}
       </main>
@@ -71,7 +69,7 @@ function AppRoutes() {
         }
       })
       .catch(() => {
-        // Keep static/localStorage events when FastAPI server is not running
+        // Keep static/localStorage events when API is not running
       });
   }, []);
 
@@ -123,6 +121,22 @@ function AppRoutes() {
         element={
           <SecondaryPageLayout>
             <DesignStudioPage />
+          </SecondaryPageLayout>
+        }
+      />
+      <Route
+        path="/visits-calls"
+        element={
+          <SecondaryPageLayout>
+            <PersonalVisitsCallsPage />
+          </SecondaryPageLayout>
+        }
+      />
+      <Route
+        path="/personal-visits-calls"
+        element={
+          <SecondaryPageLayout>
+            <PersonalVisitsCallsPage />
           </SecondaryPageLayout>
         }
       />

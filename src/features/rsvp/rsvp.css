@@ -1,0 +1,337 @@
+/* Light-mode only styles for RSVP & Responses; leaves Sidebar untouched */
+.rsvp-page {
+  flex: 1;
+  min-height: 100vh;
+  background: #fbf9f6;
+  color: #162328;
+  padding: 24px 28px 44px;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  box-sizing: border-box;
+}
+
+/* ── Hero Header ── */
+.rsvp-hero {
+  background: linear-gradient(105deg, #d7f2ec 0%, #e7eef8 55%, #f0e4f7 100%);
+  border: 1px solid #d5dfe6;
+  border-radius: 16px;
+  padding: 22px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.rsvp-hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.rsvp-event-pill {
+  background: #0d4b52;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.rsvp-hero-sub {
+  font-size: 13px;
+  color: #3f4f59;
+}
+
+.rsvp-hero h1 {
+  margin: 0;
+  font-family: "Georgia", "Playfair Display", serif;
+  font-size: 30px;
+  font-weight: 700;
+  color: #111c21;
+}
+
+.rsvp-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.btn-rsvp-outline {
+  background: #ffffff;
+  color: #162328;
+  border: 1px solid #cfd6df;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-rsvp-outline:hover {
+  background: #f4f7f9;
+}
+
+.btn-rsvp-primary {
+  background: #0d4b52;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-rsvp-primary:hover {
+  background: #09393f;
+}
+
+/* ── 6 Tinted KPI Cards (3x2 grid) ── */
+.rsvp-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.kpi-card {
+  border-radius: 14px;
+  padding: 18px 20px;
+  border: 1px solid transparent;
+  box-shadow: 0 2px 6px rgba(16, 24, 40, 0.04);
+}
+
+.kpi-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.kpi-value {
+  font-family: "Georgia", "Playfair Display", serif;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.kpi-invited {
+  background: #e1f1f7;
+  border-color: #c5e2ee;
+  border-top: 3px solid #0d4b52;
+}
+.kpi-invited .kpi-label,
+.kpi-invited .kpi-value {
+  color: #0b3c42;
+}
+
+.kpi-delivered {
+  background: #ffffff;
+  border-color: #d6dde6;
+  border-top: 3px solid #0d4b52;
+}
+.kpi-delivered .kpi-label,
+.kpi-delivered .kpi-value {
+  color: #111c21;
+}
+
+.kpi-viewed {
+  background: #efe6fb;
+  border-color: #ddd0f5;
+  border-top: 3px solid #5b21b6;
+}
+.kpi-viewed .kpi-label,
+.kpi-viewed .kpi-value {
+  color: #4c1d95;
+}
+
+.kpi-accepted {
+  background: #def4e6;
+  border-color: #c1e7cf;
+}
+.kpi-accepted .kpi-label,
+.kpi-accepted .kpi-value {
+  color: #14532d;
+}
+
+.kpi-declined {
+  background: #fde5e5;
+  border-color: #f6caca;
+}
+.kpi-declined .kpi-label,
+.kpi-declined .kpi-value {
+  color: #991b1b;
+}
+
+.kpi-awaiting {
+  background: #fbead5;
+  border-color: #f2d5b2;
+}
+.kpi-awaiting .kpi-label,
+.kpi-awaiting .kpi-value {
+  color: #8c4a12;
+}
+
+/* ── Filter Bar ── */
+.rsvp-filter-card {
+  background: #ffffff;
+  border: 1px solid #dde2e8;
+  border-radius: 14px;
+  padding: 16px 20px;
+  display: grid;
+  grid-template-columns: 1.8fr 1fr 0.8fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.rsvp-filter-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #2b3945;
+  margin-bottom: 6px;
+}
+
+.rsvp-input,
+.rsvp-select {
+  width: 100%;
+  padding: 10px 14px;
+  background: #ffffff;
+  border: 1px solid #cfd6df;
+  border-radius: 10px;
+  color: #162328;
+  font-size: 13.5px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.rsvp-input:focus,
+.rsvp-select:focus {
+  border-color: #0d4b52;
+  box-shadow: 0 0 0 3px rgba(13, 75, 82, 0.12);
+}
+
+/* ── Toast / Status Notice ── */
+.rsvp-toast {
+  background: #e9f5f3;
+  border: 1px solid #b8ded7;
+  color: #0d4b52;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+/* ── Table Card ── */
+.rsvp-table-wrap {
+  background: #ffffff;
+  border: 1px solid #dde2e8;
+  border-radius: 14px;
+  overflow-x: auto;
+}
+
+.rsvp-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 880px;
+}
+
+.rsvp-table thead th {
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #485666;
+  background: #f4f6f9;
+  padding: 14px 18px;
+  border-bottom: 1px solid #dde2e8;
+}
+
+.rsvp-table tbody td {
+  padding: 18px;
+  border-bottom: 1px solid #eaedf2;
+  vertical-align: middle;
+  font-size: 13.5px;
+  color: #1c2830;
+}
+
+.rsvp-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.rsvp-household {
+  font-weight: 700;
+  font-size: 15px;
+  color: #111c21;
+  margin-bottom: 3px;
+}
+
+.rsvp-city {
+  font-size: 13px;
+  color: #5b6875;
+}
+
+/* ── Status Badges ── */
+.rsvp-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.rsvp-badge-accepted {
+  background: #dcf3e6;
+  color: #166534;
+}
+
+.rsvp-badge-awaiting {
+  background: #faebd8;
+  color: #8c4a12;
+}
+
+.rsvp-badge-declined {
+  background: #fde2e2;
+  color: #b91c1c;
+}
+
+/* ── Row Actions ── */
+.rsvp-link-action {
+  background: none;
+  border: none;
+  color: #0d4b52;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+.rsvp-btn-reminder {
+  background: #ffffff;
+  color: #162328;
+  border: 1px solid #cfd6df;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rsvp-btn-reminder:hover {
+  background: #f4f6f9;
+}
+
+@media (max-width: 1024px) {
+  .rsvp-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .rsvp-filter-card {
+    grid-template-columns: 1fr;
+  }
+  .rsvp-hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

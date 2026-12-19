@@ -11,6 +11,8 @@ import { type CelebrationFormData } from './features/celebration/types';
 import { GuestsPage } from './features/guests/GuestsPage';
 import { DesignStudioPage } from './features/design-studio/DesignStudioPage';
 import { PersonalVisitsCallsPage } from './features/visits/PersonalVisitsCallsPage';
+import ApprovalSending from './pages/ApprovalSending';
+import RsvpResponses from './pages/RsvpResponses';
 
 const EVENTS_STORAGE_KEY = 'invite_studio_events_v1';
 
@@ -137,6 +139,38 @@ function AppRoutes() {
         element={
           <SecondaryPageLayout>
             <PersonalVisitsCallsPage />
+          </SecondaryPageLayout>
+        }
+      />
+      <Route
+        path="/approval-sending"
+        element={
+          <SecondaryPageLayout>
+            <ApprovalSending />
+          </SecondaryPageLayout>
+        }
+      />
+      <Route
+        path="/invite_studio/approval-sending"
+        element={
+          <SecondaryPageLayout>
+            <ApprovalSending />
+          </SecondaryPageLayout>
+        }
+      />
+      <Route
+        path="/rsvp"
+        element={
+          <SecondaryPageLayout>
+            <RsvpResponses />
+          </SecondaryPageLayout>
+        }
+      />
+      <Route
+        path="/invite_studio/rsvp"
+        element={
+          <SecondaryPageLayout>
+            <RsvpResponses />
           </SecondaryPageLayout>
         }
       />

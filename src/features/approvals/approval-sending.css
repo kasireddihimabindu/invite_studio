@@ -1,0 +1,260 @@
+/* Light-mode only styles for Approval & Sending; leaves AppShell/Sidebar untouched */
+.approval-page {
+  flex: 1;
+  min-height: 100vh;
+  background: #fbf9f6;
+  color: #162328;
+  padding: 24px 28px 44px;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  box-sizing: border-box;
+}
+
+.approval-hero {
+  background: linear-gradient(110deg, #dff0f5 0%, #ebe8f7 52%, #f4e6eb 100%);
+  border: 1px solid #d7dce6;
+  border-radius: 16px;
+  padding: 22px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.approval-hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.approval-event-pill {
+  background: #3d1d5c;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.approval-hero-sub {
+  font-size: 13px;
+  color: #4c5866;
+}
+
+.approval-hero h1 {
+  margin: 0;
+  font-family: "Georgia", "Playfair Display", serif;
+  font-size: 30px;
+  font-weight: 700;
+  color: #111c21;
+}
+
+.approval-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.btn-queue {
+  background: #ffffff;
+  color: #162328;
+  border: 1px solid #cfd6df;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-approve-selected {
+  background: #0d4b52;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-approve-selected:hover {
+  background: #09393f;
+}
+
+.approval-guardrail {
+  background: #f1edf9;
+  border: 1px solid #d5cde8;
+  border-radius: 12px;
+  padding: 14px 18px;
+  font-size: 13.5px;
+  color: #262238;
+  margin-bottom: 18px;
+}
+
+.approval-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  border: 1px solid #e3e6ec;
+  border-radius: 12px;
+  padding: 5px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.approval-tab {
+  border: none;
+  background: transparent;
+  color: #465362;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.approval-tab.is-active {
+  background: #0d4b52;
+  color: #ffffff;
+}
+
+.approval-table-wrap {
+  background: #ffffff;
+  border: 1px solid #dde2e8;
+  border-radius: 14px;
+  overflow-x: auto;
+}
+
+.approval-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 860px;
+}
+
+.approval-table thead th {
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #485666;
+  background: #f4f6f9;
+  padding: 14px 18px;
+  border-bottom: 1px solid #dde2e8;
+}
+
+.approval-table tbody td {
+  padding: 18px;
+  border-bottom: 1px solid #eaedf2;
+  vertical-align: middle;
+  font-size: 13.5px;
+  color: #1c2830;
+}
+
+.approval-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.household-title {
+  font-weight: 700;
+  font-size: 15px;
+  color: #111c21;
+  margin-bottom: 4px;
+}
+
+.household-preview {
+  color: #5b6875;
+  font-size: 13px;
+}
+
+.channel-text {
+  font-weight: 600;
+  color: #1c2830;
+  max-width: 140px;
+}
+
+.status-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  text-align: center;
+}
+
+.status-awaiting {
+  background: #faebd8;
+  color: #8c4a12;
+}
+
+.status-delivered {
+  background: #dcf3e6;
+  color: #166534;
+}
+
+.status-failed {
+  background: #fde2e2;
+  color: #b91c1c;
+}
+
+.status-approved {
+  background: #e9e2fb;
+  color: #5b21b6;
+}
+
+.actions-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.actions-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-teal {
+  background: #0d4b52;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-ghost-sm {
+  background: #ffffff;
+  color: #1c2830;
+  border: 1px solid #d5dbe3;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.link-reject {
+  background: none;
+  border: none;
+  color: #b91c1c;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.link-receipt {
+  background: none;
+  border: none;
+  color: #0d4b52;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}

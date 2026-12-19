@@ -1,14 +1,12 @@
-export type RsvpStatus = "Confirmed" | "Declined" | "Pending" | "Maybe";
+export type RsvpStatus = "Accepted" | "Awaiting" | "Declined";
 
 export interface RsvpRecord {
   id: string;
   household: string;
-  relationship: string;
+  city: string;
   status: RsvpStatus;
-  adults: number;
-  children: number;
-  dietaryPreference: string;
-  eventsAttending: string[];
-  updatedAt: string;
-  notes?: string;
+  guestCount: number;
+  functionsAttending: string;
+  dietaryAccessibility: string;
+  history: string;
 }
